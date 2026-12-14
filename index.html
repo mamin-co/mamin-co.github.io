@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mamin &mdash; Home of M&amp;M Air &amp; M&amp;M Lounge</title>
+
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#123E78">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mamin">
+<meta name="msapplication-TileImage" content="mstile-150x150.png">
+<meta name="msapplication-TileColor" content="#123E78">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#1E5AA8; --blue-dark:#123E78; --pink:#FF5FA2; --pink-light:#FFD6E8;
+    --lounge:#7c5cbf; --lounge-cream:#faf8f5; --lounge-tan:#c4a882;
+    --ink:#1A1A2E; --paper:#FBF9F4;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,#DCEBFB 0%,#F3E3F0 45%,#FFE1EF 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    display:flex; flex-direction:column;
+  }
+
+  header{
+    background:var(--blue-dark);
+    color:white;
+    padding:14px 22px;
+    display:flex; align-items:center; gap:12px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.2);
+  }
+  .mark{
+    width:40px; height:40px; border-radius:10px;
+    background:linear-gradient(135deg,var(--blue),var(--pink));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:1.25rem; letter-spacing:-1px;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,0.35);
+  }
+  .wordmark{ font-weight:800; font-size:1.35rem; letter-spacing:3px; }
+  .wordmark small{ display:block; font-size:0.65rem; letter-spacing:2px; opacity:0.7; font-weight:600; text-transform:uppercase; }
+
+  main{ flex:1; width:100%; max-width:1000px; margin:0 auto; padding:48px 24px 70px; }
+
+  .hero{
+    border-radius:20px;
+    padding:52px 40px;
+    color:white;
+    background:linear-gradient(135deg,var(--blue-dark),var(--blue) 45%,var(--pink));
+    position:relative; overflow:hidden;
+    box-shadow:0 10px 30px rgba(18,62,120,0.25);
+  }
+  .hero::after{
+    content:"M&M"; position:absolute; right:-10px; bottom:-40px;
+    font-size:11rem; font-weight:900; opacity:0.08; letter-spacing:-6px; line-height:1;
+  }
+  .eyebrow{ text-transform:uppercase; letter-spacing:3px; font-weight:700; font-size:0.75rem; opacity:0.85; margin-bottom:10px; }
+  h1{ font-size:3rem; margin:0 0 10px; line-height:1.05; }
+  .tagline{ font-size:1.15rem; max-width:52ch; opacity:0.95; margin:0; }
+
+  .section-label{
+    margin:44px 0 16px;
+    text-transform:uppercase; letter-spacing:3px; font-weight:800; font-size:0.8rem;
+    color:var(--blue-dark); opacity:0.8;
+  }
+
+  .brands{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:24px;
+  }
+  .brand{
+    display:flex; flex-direction:column;
+    border-radius:18px;
+    overflow:hidden;
+    text-decoration:none;
+    color:inherit;
+    background:white;
+    box-shadow:0 8px 0 rgba(0,0,0,0.08), 0 10px 24px rgba(0,0,0,0.08);
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .brand:hover{ transform:translateY(-5px); box-shadow:0 12px 0 rgba(0,0,0,0.08), 0 16px 30px rgba(0,0,0,0.12); }
+  .brand:active{ transform:translateY(1px); }
+  .brand:focus-visible{ outline:4px solid var(--pink); outline-offset:3px; }
+
+  .brand-top{
+    height:170px;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .brand-body{ padding:22px 24px 24px; display:flex; flex-direction:column; flex:1; }
+  .brand-body h2{ margin:0 0 6px; font-size:1.6rem; }
+  .brand-body p{ margin:0 0 16px; line-height:1.55; opacity:0.85; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+  .chip{ font-size:0.78rem; font-weight:700; padding:6px 12px; border-radius:20px; color:white; }
+  .go{
+    margin-top:auto;
+    display:inline-flex; align-items:center; gap:8px;
+    font-weight:800; font-size:0.95rem;
+    align-self:flex-start;
+    padding:10px 18px; border-radius:10px; color:white;
+  }
+  .go .arrow{ transition:transform .18s ease; }
+  .brand:hover .go .arrow{ transform:translateX(4px); }
+
+  /* M&M Air */
+  .air .brand-top{ background:linear-gradient(135deg,var(--blue-dark),var(--blue) 55%,var(--pink)); color:white; }
+  .air .plane{ font-size:4.2rem; transform:rotate(45deg); display:inline-block; filter:drop-shadow(0 4px 6px rgba(0,0,0,0.25)); }
+  .air .badge{
+    position:absolute; top:14px; right:16px;
+    font-family:'Courier New',monospace; font-weight:700; letter-spacing:2px; font-size:0.85rem;
+    background:rgba(255,255,255,0.2); padding:5px 11px; border-radius:20px;
+  }
+  .air h2{ color:var(--blue-dark); }
+  .air .go{ background:var(--blue); }
+  .chip.mima{ background:var(--blue); }
+  .chip.hawaimin{ background:linear-gradient(90deg,#FF6FA5,#2FBF71); }
+  .chip.teximac{ background:#005C5C; }
+
+  /* M&M Lounge */
+  .lounge .brand-top{ background:var(--lounge-cream); border-bottom:1px solid #e8e4de; }
+  .lounge .brand-top img{ width:140px; height:140px; border-radius:50%; object-fit:cover; mix-blend-mode:multiply; }
+  .lounge h2{ font-family:'Playfair Display',Georgia,serif; color:#1c1c1e; }
+  .lounge .go{ background:var(--lounge); }
+  .chip.l1{ background:var(--lounge); }
+  .chip.l2{ background:var(--lounge-tan); }
+
+  .about{
+    margin-top:44px;
+    background:white;
+    border:2px solid var(--pink-light);
+    border-radius:16px;
+    padding:26px 28px;
+    display:flex; gap:22px; align-items:center; flex-wrap:wrap;
+  }
+  .about .big{ font-size:2.4rem; }
+  .about p{ margin:0; flex:1; min-width:220px; line-height:1.6; }
+
+  footer{ text-align:center; padding:26px; font-size:0.82rem; opacity:0.65; }
+  footer a{ color:inherit; font-weight:700; }
+
+  @media (max-width:600px){
+    h1{ font-size:2.2rem; }
+    .hero{ padding:36px 24px; }
+    .hero::after{ font-size:7rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="mark">M</div>
+  <div class="wordmark">MAMIN<small>Made by Mac &amp; Minnie</small></div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="eyebrow">The Mamin Company</div>
+    <h1>Welcome to Mamin.</h1>
+    <p class="tagline">Mamin is the family company behind M&amp;M Air and M&amp;M Lounge. Pick where you want to go.</p>
+  </div>
+
+  <div class="section-label">Our Companies</div>
+
+  <div class="brands">
+    <a class="brand air" href="/air/">
+      <div class="brand-top">
+        <span class="badge">M&amp;M AIR</span>
+        <span class="plane">&#9992;</span>
+      </div>
+      <div class="brand-body">
+        <h2>M&amp;M Air</h2>
+        <p>Our airline company. It runs MIMA Airport and two airlines, Hawaimin and Teximac.</p>
+        <div class="chips">
+          <span class="chip mima">MIMA Airport</span>
+          <span class="chip hawaimin">Hawaimin</span>
+          <span class="chip teximac">Teximac</span>
+        </div>
+        <span class="go">Fly M&amp;M Air <span class="arrow">&rarr;</span></span>
+      </div>
+    </a>
+
+    <a class="brand lounge" href="/lounge/">
+      <div class="brand-top">
+        <img src="lounge-logo.jpg" alt="M&amp;M Lounge logo">
+      </div>
+      <div class="brand-body">
+        <h2>M&amp;M Lounge</h2>
+        <p>The best lounge in the living room. Snacks, a guestbook, a gallery, and perks for members.</p>
+        <div class="chips">
+          <span class="chip l1">Snack Menu</span>
+          <span class="chip l2">Gallery</span>
+          <span class="chip l1">Members</span>
+        </div>
+        <span class="go">Visit the Lounge <span class="arrow">&rarr;</span></span>
+      </div>
+    </a>
+  </div>
+
+  <div class="about">
+    <div class="big">&#127968;</div>
+    <p><strong>About Mamin.</strong> Made by Mac &amp; Minnie. Everything with the M&amp;M name is part of the Mamin family.</p>
+  </div>
+</main>
+
+<footer>&copy; Mamin &mdash; <a href="/air/">M&amp;M Air</a> &middot; <a href="/lounge/">M&amp;M Lounge</a></footer>
+
+</body>
+</html>
