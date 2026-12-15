@@ -19,6 +19,7 @@
 <meta name="msapplication-TileImage" content="mstile-150x150.png">
 <meta name="msapplication-TileColor" content="#123E78">
 
+<script src="/mamin-auth.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -150,6 +151,12 @@
   .about .big{ font-size:2.4rem; }
   .about p{ margin:0; flex:1; min-width:220px; line-height:1.6; }
 
+  .acct{ margin-left:auto; display:flex; align-items:center; gap:10px; font-size:0.9rem; }
+  .acct a, .acct button{ color:white; text-decoration:none; font-weight:700; font-family:inherit; font-size:0.85rem;
+    background:rgba(255,255,255,0.12); border:none; padding:8px 14px; border-radius:8px; cursor:pointer; }
+  .acct a:hover, .acct button:hover{ background:rgba(255,255,255,0.25); }
+  .acct .hi{ opacity:0.9; }
+  @media (max-width:520px){ .acct .hi{ display:none; } }
   footer{ text-align:center; padding:26px; font-size:0.82rem; opacity:0.65; }
   footer a{ color:inherit; font-weight:700; }
 
@@ -165,6 +172,7 @@
 <header>
   <div class="mark">M</div>
   <div class="wordmark">MAMIN<small>Made by Mac &amp; Minnie</small></div>
+  <div class="acct" id="acct"><a href="/login.html">Sign in</a></div>
 </header>
 
 <main>
@@ -219,5 +227,14 @@
 
 <footer>&copy; Mamin &mdash; <a href="https://mamin-co.github.io/air/">M&amp;M Air</a> &middot; <a href="https://mamin-co.github.io/lounge/">M&amp;M Lounge</a></footer>
 
+<script>
+  (function(){
+    var u = MaminAuth.user(), box = document.getElementById('acct');
+    if (!u) return;
+    box.innerHTML = '<span class="hi">Hi, ' + MaminAuth.firstName(u).replace(/[<>&"]/g,'') + '!</span>'
+      + '<a href="/login.html">Account</a><button type="button" id="so">Sign out</button>';
+    document.getElementById('so').onclick = function(){ MaminAuth.logout(); location.reload(); };
+  })();
+</script>
 </body>
 </html>

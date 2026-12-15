@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in &mdash; Mamin</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#123E78">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mamin">
+<script src="/mamin-auth.js"></script>
+<style>
+  :root{ --blue:#1E5AA8; --blue-dark:#123E78; --pink:#FF5FA2; --pink-light:#FFD6E8; --ink:#1A1A2E; }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif; color:var(--ink);
+    background:linear-gradient(160deg,#DCEBFB 0%,#F3E3F0 45%,#FFE1EF 100%); background-attachment:fixed;
+    min-height:100vh; display:flex; flex-direction:column;
+  }
+  header{ background:var(--blue-dark); color:white; padding:14px 22px; display:flex; align-items:center; gap:12px; box-shadow:0 4px 14px rgba(0,0,0,0.2); }
+  header a.home{ display:flex; align-items:center; gap:12px; color:white; text-decoration:none; }
+  .mark{ width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--blue),var(--pink));
+    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.25rem; box-shadow:inset 0 0 0 2px rgba(255,255,255,0.35); }
+  .wordmark{ font-weight:800; font-size:1.35rem; letter-spacing:3px; }
+  .wordmark small{ display:block; font-size:0.65rem; letter-spacing:2px; opacity:0.7; font-weight:600; text-transform:uppercase; }
+  main{ flex:1; display:flex; align-items:center; justify-content:center; padding:40px 20px; }
+  .card{ background:white; border-radius:18px; width:100%; max-width:400px; overflow:hidden; box-shadow:0 10px 30px rgba(18,62,120,0.2); }
+  .card-top{ background:linear-gradient(135deg,var(--blue-dark),var(--blue) 50%,var(--pink)); color:white; padding:26px 28px; }
+  .card-top .eyebrow{ text-transform:uppercase; letter-spacing:3px; font-size:0.7rem; font-weight:700; opacity:0.85; }
+  .card-top h1{ margin:6px 0 4px; font-size:1.7rem; }
+  .card-top p{ margin:0; opacity:0.92; font-size:0.9rem; }
+  .card-body{ padding:24px 28px 28px; }
+  label{ display:block; font-size:0.75rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:var(--blue-dark); margin:14px 0 6px; }
+  input{ width:100%; padding:12px 14px; font-size:1rem; font-family:inherit; border:2px solid var(--pink-light); border-radius:10px; outline:none; }
+  input:focus{ border-color:var(--blue); }
+  button{ width:100%; margin-top:20px; padding:13px; border:none; border-radius:10px; background:var(--blue); color:white;
+    font-family:inherit; font-weight:800; font-size:1rem; cursor:pointer; }
+  button:hover{ background:var(--blue-dark); }
+  button.secondary{ background:white; color:var(--blue-dark); border:2px solid var(--pink-light); margin-top:12px; }
+  button.secondary:hover{ border-color:#e0435c; color:#e0435c; background:white; }
+  .msg{ font-size:0.9rem; font-weight:700; margin-top:14px; min-height:1.2em; }
+  .msg.err{ color:#e0435c; } .msg.ok{ color:#178a52; }
+  .note{ font-size:0.8rem; opacity:0.65; margin-top:16px; line-height:1.5; }
+  .signed{ text-align:center; }
+  .signed .who{ font-size:1.4rem; font-weight:800; color:var(--blue-dark); margin:6px 0 4px; }
+  .badge{ display:inline-block; font-size:0.7rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:white;
+    background:var(--pink); padding:4px 10px; border-radius:20px; }
+  .go-links{ display:grid; gap:10px; margin-top:20px; }
+  .go-links a{ display:block; padding:12px; border-radius:10px; text-decoration:none; font-weight:800; color:white; }
+  .go-links .g-hub{ background:var(--blue-dark); } .go-links .g-air{ background:var(--blue); } .go-links .g-lounge{ background:#7c5cbf; }
+  footer{ text-align:center; padding:22px; font-size:0.8rem; opacity:0.6; }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="/"><div class="mark">M</div><div class="wordmark">MAMIN<small>Made by Mac &amp; Minnie</small></div></a>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-top">
+      <div class="eyebrow">Mamin Account</div>
+      <h1 id="title">Sign in</h1>
+      <p>One account for Mamin, M&amp;M Air and M&amp;M Lounge.</p>
+    </div>
+
+    <div class="card-body" id="form-view">
+      <label for="name">Name</label>
+      <input id="name" autocomplete="username" placeholder="e.g. Mac M.">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="Password">
+      <button type="button" onclick="doLogin()">Sign in</button>
+      <div class="msg" id="msg"></div>
+      <div class="note">Once you sign in here, you're signed in on all three sites.</div>
+    </div>
+
+    <div class="card-body signed" id="signed-view" style="display:none">
+      <div>You're signed in as</div>
+      <div class="who" id="who"></div>
+      <span class="badge" id="role"></span>
+      <div class="go-links">
+        <a class="g-hub" href="/">Mamin home</a>
+        <a class="g-air" href="/air/">M&amp;M Air</a>
+        <a class="g-lounge" href="/lounge/">M&amp;M Lounge</a>
+      </div>
+      <button type="button" class="secondary" onclick="MaminAuth.logout(); show();">Sign out everywhere</button>
+    </div>
+  </div>
+</main>
+
+<footer>&copy; Mamin &mdash; <a href="/air/" style="color:inherit;font-weight:700">M&amp;M Air</a> &middot; <a href="/lounge/" style="color:inherit;font-weight:700">M&amp;M Lounge</a></footer>
+
+<script>
+  function nextUrl(){
+    var n = new URLSearchParams(location.search).get('next') || '';
+    return /^\/(?!\/)/.test(n) ? n : '';   // only go to pages on this site
+  }
+  function show(){
+    var u = MaminAuth.user();
+    document.getElementById('form-view').style.display = u ? 'none' : 'block';
+    document.getElementById('signed-view').style.display = u ? 'block' : 'none';
+    document.getElementById('title').textContent = u ? 'Welcome back!' : 'Sign in';
+    if (u){
+      document.getElementById('who').textContent = u.name;
+      document.getElementById('role').textContent = u.role === 'owner' ? 'Owner' : 'Member';
+    }
+  }
+  function doLogin(){
+    var msg = document.getElementById('msg');
+    var n = document.getElementById('name').value, p = document.getElementById('pw').value;
+    if (!n.trim() || !p.trim()){ msg.className='msg err'; msg.textContent='Please fill in both fields.'; return; }
+    var u = MaminAuth.login(n, p);
+    if (!u){ msg.className='msg err'; msg.textContent='Wrong name or password. Try again!'; document.getElementById('pw').value=''; return; }
+    msg.className='msg ok'; msg.textContent='Hi, ' + MaminAuth.firstName(u) + '! You’re signed in.';
+    var go = nextUrl();
+    setTimeout(function(){ if (go) location.href = go; else show(); }, 900);
+  }
+  document.getElementById('name').addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('pw').focus(); });
+  document.getElementById('pw').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+  show();
+</script>
+</body>
+</html>
