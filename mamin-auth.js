@@ -109,6 +109,7 @@ var MaminAuth = (function () {
   var st = MaminSettings.get(), path = location.pathname;
   var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var isAdminPage = /^\/admin(\/|$)/.test(path);
+  var isSlides = /\/slides(\/|$)/.test(path);   // the projector slideshow shows the announcement as its own slide
   var closed = (st.airClosed && /^\/air(\/|$)/.test(path)) ? 'M&amp;M Air'
              : (st.loungeClosed && /^\/lounge(\/|$)/.test(path)) ? 'M&amp;M Lounge' : '';
 
@@ -126,7 +127,7 @@ var MaminAuth = (function () {
       document.body.appendChild(c);
       document.body.style.overflow = 'hidden';
     }
-    if (st.announcement) {
+    if (st.announcement && !isSlides) {
       var b = document.createElement('div');
       b.id = 'mamin-announcement';
       b.setAttribute('style', 'background:linear-gradient(90deg,#1E5AA8,#FF5FA2);color:#fff;text-align:center;padding:9px 16px;' +
