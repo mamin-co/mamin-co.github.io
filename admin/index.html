@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Mamin Admin</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#123E78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mamin Admin">
+<style>
+  :root{ --blue:#1E5AA8; --blue-dark:#123E78; --pink:#FF5FA2; --pink-light:#FFD6E8; --ink:#1A1A2E;
+         --ok:#17a35a; --warn:#e69500; --bad:#e0435c; --line:#e7ebf1; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif; color:var(--ink); background:#f1f4f9; min-height:100vh; }
+  header{ background:var(--blue-dark); color:white; padding:14px 22px; display:flex; align-items:center; gap:12px; }
+  header a.home{ display:flex; align-items:center; gap:12px; color:white; text-decoration:none; }
+  .mark{ width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--blue),var(--pink));
+    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.25rem; box-shadow:inset 0 0 0 2px rgba(255,255,255,.35); }
+  .wordmark{ font-weight:800; font-size:1.3rem; letter-spacing:3px; }
+  .wordmark small{ display:block; font-size:.62rem; letter-spacing:2px; opacity:.7; font-weight:700; text-transform:uppercase; }
+  .hdr-right{ margin-left:auto; display:flex; gap:10px; align-items:center; }
+  .hdr-right button{ background:rgba(255,255,255,.12); color:white; border:none; padding:8px 14px; border-radius:8px; font-family:inherit; font-weight:700; cursor:pointer; }
+  .hdr-right button:hover{ background:rgba(255,255,255,.25); }
+  main{ max-width:880px; margin:0 auto; padding:30px 18px 60px; }
+
+  /* sign in */
+  .signin{ max-width:380px; margin:40px auto; background:white; border-radius:18px; overflow:hidden; box-shadow:0 10px 30px rgba(18,62,120,.15); }
+  .signin-top{ background:linear-gradient(135deg,var(--blue-dark),var(--blue) 55%,var(--pink)); color:white; padding:24px 26px; }
+  .signin-top .ey{ text-transform:uppercase; letter-spacing:3px; font-size:.7rem; font-weight:700; opacity:.85; }
+  .signin-top h1{ margin:6px 0 0; font-size:1.6rem; }
+  .signin-body{ padding:22px 26px 26px; }
+  label.f{ display:block; font-size:.75rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:var(--blue-dark); margin:14px 0 6px; }
+  input.t, textarea.t{ width:100%; padding:12px 14px; font-size:1rem; font-family:inherit; border:2px solid var(--line); border-radius:10px; outline:none; }
+  input.t:focus, textarea.t:focus{ border-color:var(--blue); }
+  .btn{ padding:12px 18px; border:none; border-radius:10px; background:var(--blue); color:white; font-family:inherit; font-weight:800; font-size:.95rem; cursor:pointer; }
+  .btn:hover{ background:var(--blue-dark); }
+  .btn.full{ width:100%; margin-top:20px; }
+  .btn.ghost{ background:white; color:var(--blue-dark); border:2px solid var(--line); }
+  .btn.ghost:hover{ border-color:var(--blue); }
+  .btn.danger{ background:var(--bad); } .btn.danger:hover{ background:#b92f45; }
+  .btn:disabled{ opacity:.5; cursor:default; }
+  .err{ color:var(--bad); font-weight:700; font-size:.9rem; margin-top:12px; min-height:1.2em; }
+
+  /* dashboard */
+  .title{ display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+  .title h1{ margin:0; font-size:1.8rem; }
+  .title .sub{ opacity:.6; font-size:.9rem; }
+  .status{ font-size:.85rem; font-weight:700; padding:6px 12px; border-radius:20px; background:white; border:1px solid var(--line); }
+  .status.saving{ color:var(--warn); } .status.saved{ color:var(--ok); } .status.error{ color:var(--bad); }
+  .warn-box{ background:#fff6e0; border:1px solid #f2d48a; color:#7a5300; border-radius:12px; padding:12px 16px; margin-bottom:18px; font-size:.9rem; }
+  .card{ background:white; border-radius:16px; padding:6px 22px; margin-bottom:18px; box-shadow:0 2px 0 rgba(0,0,0,.03); }
+  .card h2{ font-size:.75rem; letter-spacing:2px; text-transform:uppercase; opacity:.55; margin:18px 0 4px; }
+  .row{ display:flex; align-items:center; gap:16px; padding:16px 0; border-top:1px solid var(--line); }
+  .card h2 + .row{ border-top:none; }
+  .row .ic{ font-size:1.6rem; width:36px; text-align:center; flex-shrink:0; }
+  .row .tx{ flex:1; min-width:0; }
+  .row .tx b{ display:block; font-size:1.02rem; }
+  .row .tx span{ font-size:.85rem; opacity:.65; }
+  .row .state{ font-size:.72rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; padding:4px 9px; border-radius:20px; white-space:nowrap; }
+  .state.on{ background:#e5f6ec; color:var(--ok); } .state.off{ background:#fdeaee; color:var(--bad); }
+  /* toggle */
+  .sw{ position:relative; width:54px; height:30px; flex-shrink:0; }
+  .sw input{ opacity:0; width:0; height:0; }
+  .sw .sl{ position:absolute; inset:0; background:#cfd6df; border-radius:30px; cursor:pointer; transition:background .2s; }
+  .sw .sl::before{ content:""; position:absolute; width:24px; height:24px; left:3px; top:3px; background:white; border-radius:50%; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .sw input:checked + .sl{ background:var(--ok); }
+  .sw input:checked + .sl::before{ transform:translateX(24px); }
+  .sw input:disabled + .sl{ opacity:.5; cursor:default; }
+  .ann{ padding:10px 0 18px; }
+  .ann .btns{ display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
+  .preview{ margin-top:12px; background:linear-gradient(90deg,#1E5AA8,#FF5FA2); color:white; text-align:center; padding:9px 14px; border-radius:10px; font-weight:700; font-size:.9rem; }
+  .foot{ text-align:center; font-size:.8rem; opacity:.55; margin-top:24px; line-height:1.6; }
+  @media (max-width:520px){ .row .state{ display:none; } .title h1{ font-size:1.5rem; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="/"><div class="mark">M</div><div class="wordmark">MAMIN<small>Admin</small></div></a>
+  <div class="hdr-right" id="hdrRight" style="display:none"><button type="button" onclick="signOut()">Sign out</button></div>
+</header>
+
+<main>
+  <!-- SIGN IN -->
+  <div class="signin" id="signinView">
+    <div class="signin-top"><div class="ey">Owners only</div><h1>&#128273; Mamin Admin</h1></div>
+    <div class="signin-body">
+      <label class="f" for="aName">Name</label>
+      <input class="t" id="aName" autocomplete="username" placeholder="Mac M.">
+      <label class="f" for="aPw">Admin password</label>
+      <input class="t" id="aPw" type="password" autocomplete="current-password" placeholder="Admin password">
+      <button class="btn full" id="aGo" type="button" onclick="signIn()">Sign in</button>
+      <div class="err" id="aErr"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dash" style="display:none">
+    <div class="title">
+      <div><h1>Control Panel</h1><div class="sub" id="updated"></div></div>
+      <div class="status" id="status">Ready</div>
+    </div>
+    <div class="warn-box" id="noStorage" style="display:none">&#9888;&#65039; The switches can&rsquo;t be saved yet: the <b>SETTINGS</b> storage isn&rsquo;t connected to the Worker. Connect it in Cloudflare, then reload this page.</div>
+
+    <div class="card">
+      <h2>M&amp;M Air</h2>
+      <div class="row"><div class="ic">&#127915;</div><div class="tx"><b>Boarding passes</b><span>Booking flights and making boarding passes</span></div>
+        <span class="state" id="st-passes"></span><label class="sw"><input type="checkbox" id="sw-passes"><span class="sl"></span></label></div>
+      <div class="row"><div class="ic">&#128179;</div><div class="tx"><b>Apple Wallet passes</b><span>The &ldquo;Add to Apple Wallet&rdquo; button</span></div>
+        <span class="state" id="st-wallet"></span><label class="sw"><input type="checkbox" id="sw-wallet"><span class="sl"></span></label></div>
+      <div class="row"><div class="ic">&#9992;&#65039;</div><div class="tx"><b>M&amp;M Air site</b><span>Turn off to show a &ldquo;closed&rdquo; screen</span></div>
+        <span class="state" id="st-air"></span><label class="sw"><input type="checkbox" id="sw-air"><span class="sl"></span></label></div>
+    </div>
+
+    <div class="card">
+      <h2>M&amp;M Lounge</h2>
+      <div class="row"><div class="ic">&#128715;&#65039;</div><div class="tx"><b>M&amp;M Lounge site</b><span>Turn off to show a &ldquo;closed&rdquo; screen</span></div>
+        <span class="state" id="st-lounge"></span><label class="sw"><input type="checkbox" id="sw-lounge"><span class="sl"></span></label></div>
+    </div>
+
+    <div class="card">
+      <h2>Accounts</h2>
+      <div class="row"><div class="ic">&#128274;</div><div class="tx"><b>Sign-ins</b><span>Turning this off signs everyone out and stops new sign-ins</span></div>
+        <span class="state" id="st-logins"></span><label class="sw"><input type="checkbox" id="sw-logins"><span class="sl"></span></label></div>
+      <div class="row"><div class="ic">&#128682;</div><div class="tx"><b>Sign everyone out</b><span>Everyone has to sign in again (sign-ins stay on)</span></div>
+        <button class="btn danger" type="button" id="btnLogout">Sign out all</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Announcement banner</h2>
+      <div class="ann">
+        <textarea class="t" id="annText" rows="2" maxlength="200" placeholder="e.g. Teximac now flies to Rustwood! &#9992;&#65039;"></textarea>
+        <div class="btns">
+          <button class="btn" type="button" id="btnAnn">Show on all sites</button>
+          <button class="btn ghost" type="button" id="btnAnnClear">Remove banner</button>
+        </div>
+        <div class="preview" id="annPreview" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="foot">Changes reach everyone the next time they open or reload a page.<br>Cloudflare can take up to about a minute to spread a change everywhere.</div>
+  </div>
+</main>
+
+<script>
+  var API = 'https://mamin-wallet.macmellors.workers.dev';
+  var creds = null, S = null;
+
+  function call(update){
+    return fetch(API + '/admin', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({}, creds, update ? { update: update } : {}))
+    }).then(function(r){ return r.json().catch(function(){ return { ok:false, error:'Unexpected reply (' + r.status + ')' }; }); });
+  }
+
+  function signIn(){
+    var err = document.getElementById('aErr'), go = document.getElementById('aGo');
+    creds = { name: document.getElementById('aName').value, password: document.getElementById('aPw').value };
+    if (!creds.name.trim() || !creds.password){ err.textContent = 'Fill in both fields.'; return; }
+    go.disabled = true; go.textContent = 'Checking\u2026'; err.textContent = '';
+    call(null).then(function(res){
+      go.disabled = false; go.textContent = 'Sign in';
+      if (!res.ok){ err.textContent = res.error || 'Could not sign in.'; document.getElementById('aPw').value=''; return; }
+      try { sessionStorage.setItem('mamin_admin', JSON.stringify(creds)); } catch(e){}
+      showDash(res);
+    }).catch(function(){ go.disabled = false; go.textContent = 'Sign in'; err.textContent = 'Couldn\u2019t reach the Mamin Worker. Check your internet.'; });
+  }
+
+  function signOut(){
+    try { sessionStorage.removeItem('mamin_admin'); } catch(e){}
+    location.reload();
+  }
+
+  function setStatus(cls, text){ var s = document.getElementById('status'); s.className = 'status ' + cls; s.textContent = text; }
+
+  // switch id -> [setting name, true means "on" when setting is false]
+  var SW = { passes:'passesPaused', wallet:'walletPaused', air:'airClosed', lounge:'loungeClosed', logins:'loginsPaused' };
+
+  function render(){
+    Object.keys(SW).forEach(function(k){
+      var on = !S[SW[k]];
+      document.getElementById('sw-' + k).checked = on;
+      var st = document.getElementById('st-' + k);
+      st.className = 'state ' + (on ? 'on' : 'off');
+      st.textContent = on ? (k === 'air' || k === 'lounge' ? 'Open' : 'On') : (k === 'air' || k === 'lounge' ? 'Closed' : 'Paused');
+    });
+    var p = document.getElementById('annPreview');
+    p.style.display = S.announcement ? 'block' : 'none';
+    p.textContent = S.announcement ? '\u{1F4E3} ' + S.announcement : '';
+    if (document.activeElement !== document.getElementById('annText')) document.getElementById('annText').value = S.announcement || '';
+    document.getElementById('updated').textContent = S.updatedAt ? 'Last changed ' + new Date(S.updatedAt).toLocaleString() : 'No changes yet';
+  }
+
+  function save(update, okText){
+    setStatus('saving', 'Saving\u2026');
+    document.querySelectorAll('#dash input, #dash button').forEach(function(x){ x.disabled = true; });
+    return call(update).then(function(res){
+      document.querySelectorAll('#dash input, #dash button').forEach(function(x){ x.disabled = false; });
+      if (!res.ok){ setStatus('error', res.error || 'Couldn\u2019t save'); render(); return; }
+      S = res.settings; render(); setStatus('saved', okText || 'Saved \u2713');
+    }).catch(function(){
+      document.querySelectorAll('#dash input, #dash button').forEach(function(x){ x.disabled = false; });
+      setStatus('error', 'Couldn\u2019t reach the Worker'); render();
+    });
+  }
+
+  function showDash(res){
+    S = res.settings;
+    document.getElementById('signinView').style.display = 'none';
+    document.getElementById('dash').style.display = 'block';
+    document.getElementById('hdrRight').style.display = 'flex';
+    document.getElementById('noStorage').style.display = res.storage ? 'none' : 'block';
+    render();
+  }
+
+  Object.keys(SW).forEach(function(k){
+    document.getElementById('sw-' + k).addEventListener('change', function(e){
+      var on = e.target.checked, upd = {};
+      if (k === 'logins' && !on && !confirm('Turn off sign-ins? This signs EVERYONE out, including you on the Mamin sites.')){ e.target.checked = true; return; }
+      upd[SW[k]] = !on;
+      save(upd);
+    });
+  });
+  document.getElementById('btnLogout').addEventListener('click', function(){
+    if (!confirm('Sign everyone out of Mamin, M&M Air and M&M Lounge?')) return;
+    save({ logoutEveryone: true }, 'Everyone signed out \u2713');
+  });
+  document.getElementById('btnAnn').addEventListener('click', function(){
+    var t = document.getElementById('annText').value.trim();
+    if (!t){ setStatus('error', 'Type a message first'); return; }
+    save({ announcement: t }, 'Banner is up \u2713');
+  });
+  document.getElementById('btnAnnClear').addEventListener('click', function(){
+    document.getElementById('annText').value = '';
+    save({ announcement: '' }, 'Banner removed \u2713');
+  });
+  document.getElementById('aName').addEventListener('keydown', function(e){ if (e.key === 'Enter') document.getElementById('aPw').focus(); });
+  document.getElementById('aPw').addEventListener('keydown', function(e){ if (e.key === 'Enter') signIn(); });
+
+  // Stay signed in to the admin page until this tab is closed
+  try {
+    var saved = JSON.parse(sessionStorage.getItem('mamin_admin') || 'null');
+    if (saved){
+      creds = saved;
+      call(null).then(function(res){ if (res.ok) showDash(res); else { creds = null; sessionStorage.removeItem('mamin_admin'); } }).catch(function(){});
+    }
+  } catch(e){}
+</script>
+</body>
+</html>
