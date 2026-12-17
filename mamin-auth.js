@@ -131,7 +131,7 @@ var MaminAuth = (function () {
       b.id = 'mamin-announcement';
       b.setAttribute('style', 'background:linear-gradient(90deg,#1E5AA8,#FF5FA2);color:#fff;text-align:center;padding:9px 16px;' +
         'font:700 14px/1.4 Trebuchet MS,Segoe UI,Verdana,sans-serif;position:relative;z-index:50');
-      b.innerHTML = '&#128227; ' + esc(st.announcement);
+      b.textContent = st.announcement;
       document.body.insertBefore(b, document.body.firstChild);
     }
   }

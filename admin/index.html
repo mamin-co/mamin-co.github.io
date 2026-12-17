@@ -190,7 +190,7 @@
     });
     var p = document.getElementById('annPreview');
     p.style.display = S.announcement ? 'block' : 'none';
-    p.textContent = S.announcement ? '\u{1F4E3} ' + S.announcement : '';
+    p.textContent = S.announcement || '';
     if (document.activeElement !== document.getElementById('annText')) document.getElementById('annText').value = S.announcement || '';
     document.getElementById('updated').textContent = S.updatedAt ? 'Last changed ' + new Date(S.updatedAt).toLocaleString() : 'No changes yet';
   }
