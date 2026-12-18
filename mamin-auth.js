@@ -20,7 +20,7 @@ var MAMIN_API = 'https://mamin-wallet.macmellors.workers.dev';
 var MaminSettings = (function () {
   var KEY = 'mamin_settings', OFF = 'mamin_clock_offset';
   var DEFAULTS = { passesPaused: false, walletPaused: false, loginsPaused: false,
-                   airClosed: false, loungeClosed: false, announcement: '', logoutAt: 0, updatedAt: 0 };
+                   airClosed: false, loungeClosed: false, announcement: '', christmasMode: false, logoutAt: 0, updatedAt: 0 };
   function get() {
     try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return Object.assign({}, DEFAULTS, s); } catch (e) {}
     return Object.assign({}, DEFAULTS);
@@ -138,4 +138,55 @@ var MaminAuth = (function () {
   }
   if (document.body) run(); else document.addEventListener('DOMContentLoaded', run);
   MaminSettings.refresh();
+})();
+
+// ============================================================
+// Christmas mode (turned on in Mamin Admin): snow, lights, red & green
+// ============================================================
+(function () {
+  if (!MaminSettings.get().christmasMode) return;
+  if (/^\/admin(\/|$)/.test(location.pathname)) return;
+  document.documentElement.classList.add('mamin-xmas');
+  var css = ''
+    // colours: Mamin & M&M Air go green and red, the Lounge goes red
+    + 'html.mamin-xmas{--blue:#1f7a3a;--blue-dark:#0f4d24;--pink:#d6303f;--pink-light:#f6d3d6;'
+    + '--mamin-blue:#1f7a3a;--mamin-blue-dark:#0f4d24;--mamin-pink:#d6303f;--mamin-pink-light:#f6d3d6;--accent:#b8323a;}'
+    // falling snow
+    + '#mamin-snow{position:fixed;inset:0;pointer-events:none;z-index:9000;overflow:hidden}'
+    + '#mamin-snow i{position:absolute;top:-4vh;color:#fff;font-style:normal;text-shadow:0 0 3px rgba(120,140,170,.7);animation:mamin-fall linear infinite}'
+    + '@keyframes mamin-fall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(3vw,55vh) rotate(180deg)}100%{transform:translate(-1vw,110vh) rotate(360deg)}}'
+    // string of lights
+    + '#mamin-lights{position:relative;height:30px;overflow:hidden;z-index:60;pointer-events:none;'
+    + 'background:linear-gradient(#0f4d24,#0f4d24) 0 5px/100% 2px no-repeat}'
+    + '#mamin-lights b{position:absolute;top:6px;width:9px;height:14px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:mamin-twinkle 1.8s ease-in-out infinite}'
+    + '#mamin-lights b::before{content:"";position:absolute;left:2px;top:-3px;width:5px;height:4px;border-radius:1px;background:#3b3b3b}'
+    + '@keyframes mamin-twinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.45;filter:brightness(.7)}}'
+    + '@media (prefers-reduced-motion:reduce){#mamin-snow{display:none}#mamin-lights b{animation:none}}';
+  var st = document.createElement('style'); st.id = 'mamin-xmas-style'; st.textContent = css;
+  (document.head || document.documentElement).appendChild(st);
+
+  function decorate() {
+    var colors = ['#e53935', '#43a047', '#fdd835', '#1e88e5', '#fb8c00'];
+    var lights = document.createElement('div'); lights.id = 'mamin-lights';
+    var n = Math.ceil(window.innerWidth / 38) + 2;
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement('b'), c = colors[i % colors.length];
+      b.style.left = (i * 38 + 10) + 'px'; b.style.background = c; b.style.boxShadow = '0 0 8px 2px ' + c;
+      b.style.animationDelay = (-(i * 0.37) % 1.8) + 's';
+      lights.appendChild(b);
+    }
+    document.body.insertBefore(lights, document.body.firstChild);
+    var snow = document.createElement('div'); snow.id = 'mamin-snow';
+    for (var k = 0; k < 36; k++) {
+      var f = document.createElement('i'); f.textContent = k % 3 ? '\u2022' : '\u2744';
+      f.style.left = (Math.random() * 100) + 'vw';
+      f.style.fontSize = (k % 3 ? 6 + Math.random() * 8 : 10 + Math.random() * 10) + 'px';
+      f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+      f.style.animationDuration = (9 + Math.random() * 12) + 's';
+      f.style.animationDelay = (-Math.random() * 20) + 's';
+      snow.appendChild(f);
+    }
+    document.body.appendChild(snow);
+  }
+  if (document.body) decorate(); else document.addEventListener('DOMContentLoaded', decorate);
 })();

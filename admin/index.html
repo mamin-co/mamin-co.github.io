@@ -131,6 +131,12 @@
     </div>
 
     <div class="card">
+      <h2>Holidays</h2>
+      <div class="row"><div class="ic">&#127876;</div><div class="tx"><b>Christmas mode</b><span>Snow, twinkling lights and red &amp; green on all 3 sites</span></div>
+        <span class="state" id="st-xmas"></span><label class="sw"><input type="checkbox" id="sw-xmas"><span class="sl"></span></label></div>
+    </div>
+
+    <div class="card">
       <h2>Announcement banner</h2>
       <div class="ann">
         <textarea class="t" id="annText" rows="2" maxlength="200" placeholder="e.g. Teximac now flies to Rustwood! &#9992;&#65039;"></textarea>
@@ -188,6 +194,8 @@
       st.className = 'state ' + (on ? 'on' : 'off');
       st.textContent = on ? (k === 'air' || k === 'lounge' ? 'Open' : 'On') : (k === 'air' || k === 'lounge' ? 'Closed' : 'Paused');
     });
+    document.getElementById('sw-xmas').checked = !!S.christmasMode;
+    var sx = document.getElementById('st-xmas'); sx.className = 'state ' + (S.christmasMode ? 'on' : 'off'); sx.textContent = S.christmasMode ? 'On' : 'Off';
     var p = document.getElementById('annPreview');
     p.style.display = S.announcement ? 'block' : 'none';
     p.textContent = S.announcement || '';
@@ -224,6 +232,9 @@
       upd[SW[k]] = !on;
       save(upd);
     });
+  });
+  document.getElementById('sw-xmas').addEventListener('change', function(e){
+    save({ christmasMode: e.target.checked }, e.target.checked ? 'Christmas mode on \u{1F384}' : 'Christmas mode off');
   });
   document.getElementById('btnLogout').addEventListener('click', function(){
     if (!confirm('Sign everyone out of Mamin, M&M Air and M&M Lounge?')) return;
