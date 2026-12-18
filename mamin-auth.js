@@ -13,7 +13,7 @@ var ACCOUNTS = [
 ];
 
 // ============================================================
-// Admin switches (set at mamin-co.github.io/admin, stored by the Mamin Worker)
+// Admin switches (set at mamin.is-cool.dev/admin, stored by the Mamin Worker)
 // ============================================================
 var MAMIN_API = 'https://mamin-wallet.macmellors.workers.dev';
 
@@ -48,7 +48,7 @@ var MaminSettings = (function () {
 })();
 
 // ============================================================
-// Shared sign-in. All three sites live on mamin-co.github.io,
+// Shared sign-in. All three sites live on mamin.is-cool.dev,
 // so they share this browser storage: sign in once, signed in everywhere.
 // ============================================================
 var MaminAuth = (function () {
