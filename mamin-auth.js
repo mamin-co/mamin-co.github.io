@@ -190,3 +190,25 @@ var MaminAuth = (function () {
   }
   if (document.body) decorate(); else document.addEventListener('DOMContentLoaded', decorate);
 })();
+
+// ============================================================
+// Little "Admin" link next to the copyright, only for Mac
+// ============================================================
+(function () {
+  function addLink() {
+    var u = MaminAuth.user();
+    if (!u || u.name !== 'Mac M.') return;
+    var f = document.querySelector('footer');
+    if (!f || document.getElementById('mamin-admin-link')) return;
+    var target = f;   // the Lounge keeps its copyright in its own <p>
+    Array.prototype.forEach.call(f.querySelectorAll('p'), function (p) { if (p.textContent.indexOf('\u00A9') !== -1) target = p; });
+    var a = document.createElement('a');
+    a.id = 'mamin-admin-link'; a.href = '/admin/'; a.textContent = 'Admin';
+    a.setAttribute('style', 'color:inherit;opacity:.7;font-size:.9em;text-decoration:underline;margin-left:6px');
+    var br = target.querySelector('br');      // M&M Air: keep it on the copyright line
+    target.insertBefore(document.createTextNode(' \u00B7'), br);
+    target.insertBefore(a, br);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addLink); else addLink();
+})();
+
