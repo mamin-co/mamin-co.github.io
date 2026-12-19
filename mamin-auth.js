@@ -15,7 +15,7 @@ var ACCOUNTS = [
 // ============================================================
 // Admin switches (set at mamin.is-cool.dev/admin, stored by the Mamin Worker)
 // ============================================================
-var MAMIN_API = 'https://mamin-wallet.macmellors.workers.dev';
+var MAMIN_API = 'https://mamin.macmellors.workers.dev';
 
 var MaminSettings = (function () {
   var KEY = 'mamin_settings', OFF = 'mamin_clock_offset';
