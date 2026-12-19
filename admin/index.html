@@ -73,6 +73,13 @@
   .sw input:checked + .sl::before{ transform:translateX(24px); }
   .sw input:disabled + .sl{ opacity:.5; cursor:default; }
   .ann{ padding:10px 0 18px; }
+  .mail-who{ padding:0 0 18px; border-top:1px solid var(--line); padding-top:14px; }
+  .mail-lbl{ font-size:.75rem; letter-spacing:1.5px; text-transform:uppercase; font-weight:800; opacity:.55; margin-bottom:8px; }
+  #mailTo label{ display:flex; align-items:center; gap:10px; padding:8px 0; font-size:.95rem; cursor:pointer; }
+  #mailTo input{ width:18px; height:18px; accent-color:var(--blue); }
+  #mailTo small{ opacity:.55; }
+  .mail-btns{ display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap; }
+  .mail-note{ font-size:.85rem; opacity:.7; }
   .theme-note{ font-size:.85rem; opacity:.7; margin:2px 0 12px; }
   .themes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; padding-bottom:18px; }
   .themes button{ display:flex; align-items:center; gap:10px; text-align:left; padding:12px; border-radius:12px; border:2px solid var(--line);
@@ -145,6 +152,17 @@
       <div class="themes" id="themes"></div>
     </div>
 
+    <div class="card" id="mailCard">
+      <h2>Emails</h2>
+      <div class="row"><div class="ic">&#9993;&#65039;</div><div class="tx"><b>Email changes</b><span>Send an email from communications@mamin.is-cool.dev whenever something here changes</span></div>
+        <span class="state" id="st-mail"></span><label class="sw"><input type="checkbox" id="sw-mail"><span class="sl"></span></label></div>
+      <div class="mail-who">
+        <div class="mail-lbl">Who gets them</div>
+        <div id="mailTo"></div>
+        <div class="mail-btns"><button class="btn ghost" type="button" id="btnTest">Send test email</button><span class="mail-note" id="mailNote"></span></div>
+      </div>
+    </div>
+
     <div class="card">
       <h2>Announcement banner</h2>
       <div class="ann">
@@ -163,7 +181,7 @@
 
 <script>
   var API = 'https://mamin.macmellors.workers.dev';
-  var creds = null, S = null;
+  var creds = null, S = null, M = null;
 
   function call(update){
     return fetch(API + '/admin', {
@@ -204,6 +222,7 @@
       st.textContent = on ? (k === 'air' || k === 'lounge' ? 'Open' : 'On') : (k === 'air' || k === 'lounge' ? 'Closed' : 'Paused');
     });
     renderThemes();
+    renderMail();
     var p = document.getElementById('annPreview');
     p.style.display = S.announcement ? 'block' : 'none';
     p.textContent = S.announcement || '';
@@ -217,7 +236,7 @@
     return call(update).then(function(res){
       document.querySelectorAll('#dash input, #dash button').forEach(function(x){ x.disabled = false; });
       if (!res.ok){ setStatus('error', res.error || 'Couldn\u2019t save'); render(); return; }
-      S = res.settings; render(); setStatus('saved', okText || 'Saved \u2713');
+      S = res.settings; if (res.mail) M = res.mail; render(); setStatus('saved', okText || 'Saved \u2713');
     }).catch(function(){
       document.querySelectorAll('#dash input, #dash button').forEach(function(x){ x.disabled = false; });
       setStatus('error', 'Couldn\u2019t reach the Worker'); render();
@@ -225,7 +244,7 @@
   }
 
   function showDash(res){
-    S = res.settings;
+    S = res.settings; M = res.mail || null;
     document.getElementById('signinView').style.display = 'none';
     document.getElementById('dash').style.display = 'block';
     document.getElementById('hdrRight').style.display = 'flex';
@@ -241,6 +260,34 @@
       save(upd);
     });
   });
+  function renderMail(){
+    var card = document.getElementById('mailCard');
+    if (!M){ card.style.display = 'none'; return; }   // older Worker without email support
+    card.style.display = '';
+    document.getElementById('sw-mail').checked = !!M.on;
+    var st = document.getElementById('st-mail'); st.className = 'state ' + (M.on ? 'on' : 'off'); st.textContent = M.on ? 'On' : 'Off';
+    var box = document.getElementById('mailTo'); box.innerHTML = '';
+    M.all.forEach(function(addr){
+      var nm = addr.split('@')[0].replace(/mellors$/, '').replace(/a$/, '');
+      nm = nm.charAt(0).toUpperCase() + nm.slice(1);
+      var l = document.createElement('label');
+      l.innerHTML = '<input type="checkbox"' + (M.to.indexOf(addr) !== -1 ? ' checked' : '') + '><span>' + nm + ' <small></small></span>';
+      l.querySelector('small').textContent = addr;
+      l.querySelector('input').addEventListener('change', function(){
+        var to = Array.prototype.map.call(box.querySelectorAll('input'), function(i, k){ return i.checked ? M.all[k] : null; }).filter(Boolean);
+        save({ mail: { to: to } }, 'Email list saved');
+      });
+      box.appendChild(l);
+    });
+    document.getElementById('mailNote').textContent = M.ready ? '' : 'Add the RESEND_KEY secret in Cloudflare to send emails.';
+  }
+  document.getElementById('sw-mail').addEventListener('change', function(e){
+    save({ mail: { on: e.target.checked } }, e.target.checked ? 'Emails on' : 'Emails off');
+  });
+  document.getElementById('btnTest').addEventListener('click', function(){
+    save({ testEmail: true }, 'Test email sent \u2709\uFE0F');
+  });
+
   function themeNow(){ return S.theme || (S.christmasMode ? 'christmas' : ''); }
   function renderThemes(){
     var box = document.getElementById('themes'), cur = themeNow(), L = MaminThemes.list, today = MaminThemes.byDate();
