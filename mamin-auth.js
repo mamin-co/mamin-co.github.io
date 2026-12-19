@@ -352,3 +352,19 @@ MaminThemes.apply();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addLink); else addLink();
 })();
 
+// ============================================================
+// Members-only details (emails, phone numbers): anything marked
+// class="mamin-members-only" is removed from the page unless you're signed in.
+// ============================================================
+(function () {
+  var signedIn = !!MaminAuth.user();
+  var st = document.createElement('style');
+  st.textContent = signedIn ? '' : '.mamin-members-only{display:none !important}';
+  (document.head || document.documentElement).appendChild(st);
+  if (signedIn) return;
+  function strip() {
+    Array.prototype.forEach.call(document.querySelectorAll('.mamin-members-only'), function (el) { el.parentNode.removeChild(el); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', strip); else strip();
+})();
+
