@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Wrong turn &mdash; Mamin</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#123E78">
+<script src="/mamin-auth.js"></script>
+<style>
+  :root{ --blue:#1E5AA8; --blue-dark:#123E78; --pink:#FF5FA2; --pink-light:#FFD6E8; --ink:#1A1A2E; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif; color:var(--ink); min-height:100vh; display:flex; flex-direction:column;
+    background:linear-gradient(160deg,#DCEBFB 0%,#F3E3F0 45%,#FFE1EF 100%); background-attachment:fixed; overflow-x:hidden; }
+  main{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px 20px; }
+
+  /* the plane flies off course across the sky */
+  .sky{ position:relative; width:100%; max-width:760px; height:170px; margin-bottom:10px; }
+  .trail{ position:absolute; left:0; right:0; top:50%; height:0; border-top:3px dashed rgba(18,62,120,.25); transform:rotate(-6deg); }
+  .plane{ position:absolute; top:42%; left:-12%; font-size:64px; line-height:1; color:var(--blue-dark);
+    animation:fly 5.5s cubic-bezier(.45,.05,.55,.95) infinite; }
+  .plane span{ display:inline-block; transform:rotate(45deg); }
+  @keyframes fly{
+    0%  { left:-12%; top:55%; transform:rotate(-8deg); }
+    45% { left:45%;  top:30%; transform:rotate(-14deg); }
+    60% { left:58%;  top:34%; transform:rotate(25deg); }      /* wobble: wrong turn! */
+    75% { left:70%;  top:18%; transform:rotate(-30deg); }
+    100%{ left:112%; top:-20%; transform:rotate(-35deg); }
+  }
+  .cloud{ position:absolute; background:#fff; border-radius:50px; opacity:.9; animation:drift linear infinite; }
+  .cloud::before,.cloud::after{ content:""; position:absolute; background:#fff; border-radius:50%; }
+  .cloud.c1{ width:110px; height:34px; top:18%; left:8%; animation-duration:26s; }
+  .cloud.c1::before{ width:50px; height:50px; top:-24px; left:16px; } .cloud.c1::after{ width:38px; height:38px; top:-16px; left:56px; }
+  .cloud.c2{ width:80px; height:26px; top:66%; left:70%; animation-duration:34s; }
+  .cloud.c2::before{ width:36px; height:36px; top:-18px; left:12px; } .cloud.c2::after{ width:28px; height:28px; top:-12px; left:40px; }
+  @keyframes drift{ from{ transform:translateX(0); } to{ transform:translateX(-60px); } }
+
+  .code{ display:inline-flex; gap:8px; margin-bottom:16px; }
+  .code b{ font-family:'Courier New',monospace; font-size:52px; font-weight:900; color:#ffd23f; background:#101826; width:64px; height:80px;
+    display:flex; align-items:center; justify-content:center; border-radius:10px; box-shadow:inset 0 -40px 0 rgba(255,255,255,.04), 0 6px 0 rgba(0,0,0,.15);
+    position:relative; }
+  .code b::after{ content:""; position:absolute; left:0; right:0; top:50%; border-top:2px solid #070b14; }
+  h1{ font-size:34px; margin-bottom:8px; }
+  .lead{ font-size:17px; opacity:.75; max-width:460px; line-height:1.5; }
+  .path{ font-family:'Courier New',monospace; font-size:14px; background:rgba(255,255,255,.7); border:1px solid rgba(0,0,0,.06);
+    padding:6px 12px; border-radius:8px; margin:14px 0 26px; word-break:break-all; max-width:90vw; }
+  .links{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .links a{ text-decoration:none; color:#fff; font-weight:800; padding:13px 20px; border-radius:12px; box-shadow:0 4px 0 rgba(0,0,0,.15); }
+  .links a:active{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.15); }
+  .l-hub{ background:var(--blue-dark); } .l-air{ background:var(--blue); } .l-lounge{ background:#7c5cbf; }
+  footer{ text-align:center; padding:22px; font-size:13px; opacity:.55; }
+  @media (prefers-reduced-motion:reduce){ .plane{ animation:none; left:44%; top:30%; } .cloud{ animation:none; } }
+  @media (max-width:520px){ .code b{ width:52px; height:66px; font-size:42px; } h1{ font-size:27px; } .plane{ font-size:48px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="sky" aria-hidden="true">
+    <div class="cloud c1"></div><div class="cloud c2"></div>
+    <div class="trail"></div>
+    <div class="plane"><span>&#9992;</span></div>
+  </div>
+  <div class="code" aria-label="404"><b>4</b><b>0</b><b>4</b></div>
+  <h1>This page took a wrong turn at Gate B2</h1>
+  <p class="lead">We couldn&rsquo;t find the page you were looking for. It may have moved, or the address has a typo.</p>
+  <div class="path" id="path"></div>
+  <div class="links">
+    <a class="l-hub" href="/">Mamin home</a>
+    <a class="l-air" href="/air/">&#9992; M&amp;M Air</a>
+    <a class="l-lounge" href="/lounge/">M&amp;M Lounge</a>
+  </div>
+</main>
+<footer>&copy; Mamin &mdash; Flight 404 has been cancelled.</footer>
+<script>
+  document.getElementById('path').textContent = location.host + location.pathname;
+</script>
+</body>
+</html>
