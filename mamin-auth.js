@@ -20,7 +20,7 @@ var MAMIN_API = 'https://mamin-wallet.macmellors.workers.dev';
 var MaminSettings = (function () {
   var KEY = 'mamin_settings', OFF = 'mamin_clock_offset';
   var DEFAULTS = { passesPaused: false, walletPaused: false, loginsPaused: false,
-                   airClosed: false, loungeClosed: false, announcement: '', christmasMode: false, logoutAt: 0, updatedAt: 0 };
+                   airClosed: false, loungeClosed: false, announcement: '', christmasMode: false, theme: '', logoutAt: 0, updatedAt: 0 };
   function get() {
     try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return Object.assign({}, DEFAULTS, s); } catch (e) {}
     return Object.assign({}, DEFAULTS);
@@ -141,55 +141,195 @@ var MaminAuth = (function () {
 })();
 
 // ============================================================
-// Christmas mode (turned on in Mamin Admin): snow, lights, red & green
+// Holiday themes (picked in Mamin Admin): colours, decorations and effects
 // ============================================================
-(function () {
-  if (!MaminSettings.get().christmasMode) return;
-  if (/^\/admin(\/|$)/.test(location.pathname)) return;
-  document.documentElement.classList.add('mamin-xmas');
-  var css = ''
-    // colours: Mamin & M&M Air go green and red, the Lounge goes red
-    + 'html.mamin-xmas{--blue:#1f7a3a;--blue-dark:#0f4d24;--pink:#d6303f;--pink-light:#f6d3d6;'
-    + '--mamin-blue:#1f7a3a;--mamin-blue-dark:#0f4d24;--mamin-pink:#d6303f;--mamin-pink-light:#f6d3d6;--accent:#b8323a;}'
-    // falling snow
-    + '#mamin-snow{position:fixed;inset:0;pointer-events:none;z-index:9000;overflow:hidden}'
-    + '#mamin-snow i{position:absolute;top:-4vh;color:#fff;font-style:normal;text-shadow:0 0 3px rgba(120,140,170,.7);animation:mamin-fall linear infinite}'
-    + '@keyframes mamin-fall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(3vw,55vh) rotate(180deg)}100%{transform:translate(-1vw,110vh) rotate(360deg)}}'
-    // string of lights
-    + '#mamin-lights{position:relative;height:30px;overflow:hidden;z-index:60;pointer-events:none;'
-    + 'background:linear-gradient(#0f4d24,#0f4d24) 0 5px/100% 2px no-repeat}'
-    + '#mamin-lights b{position:absolute;top:6px;width:9px;height:14px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:mamin-twinkle 1.8s ease-in-out infinite}'
-    + '#mamin-lights b::before{content:"";position:absolute;left:2px;top:-3px;width:5px;height:4px;border-radius:1px;background:#3b3b3b}'
-    + '@keyframes mamin-twinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.45;filter:brightness(.7)}}'
-    + '@media (prefers-reduced-motion:reduce){#mamin-snow{display:none}#mamin-lights b{animation:none}}';
-  var st = document.createElement('style'); st.id = 'mamin-xmas-style'; st.textContent = css;
-  (document.head || document.documentElement).appendChild(st);
-
-  function decorate() {
-    var colors = ['#e53935', '#43a047', '#fdd835', '#1e88e5', '#fb8c00'];
-    var lights = document.createElement('div'); lights.id = 'mamin-lights';
-    var n = Math.ceil(window.innerWidth / 38) + 2;
-    for (var i = 0; i < n; i++) {
-      var b = document.createElement('b'), c = colors[i % colors.length];
-      b.style.left = (i * 38 + 10) + 'px'; b.style.background = c; b.style.boxShadow = '0 0 8px 2px ' + c;
-      b.style.animationDelay = (-(i * 0.37) % 1.8) + 's';
-      lights.appendChild(b);
-    }
-    document.body.insertBefore(lights, document.body.firstChild);
-    var snow = document.createElement('div'); snow.id = 'mamin-snow';
-    for (var k = 0; k < 36; k++) {
-      var f = document.createElement('i'); f.textContent = k % 3 ? '\u2022' : '\u2744';
-      f.style.left = (Math.random() * 100) + 'vw';
-      f.style.fontSize = (k % 3 ? 6 + Math.random() * 8 : 10 + Math.random() * 10) + 'px';
-      f.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
-      f.style.animationDuration = (9 + Math.random() * 12) + 's';
-      f.style.animationDelay = (-Math.random() * 20) + 's';
-      snow.appendChild(f);
-    }
-    document.body.appendChild(snow);
+var MaminThemes = (function () {
+  // Easter Sunday for a year (Anonymous Gregorian algorithm)
+  function easter(y) {
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+        g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+        l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    var month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, month - 1, day);
   }
-  if (document.body) decorate(); else document.addEventListener('DOMContentLoaded', decorate);
+  function thanksgiving(y) { var d = new Date(y, 10, 1); var off = (4 - d.getDay() + 7) % 7; return new Date(y, 10, 1 + off + 21); }
+  function within(now, start, end) { return now >= start && now < end; }
+  function day(y, m, d) { return new Date(y, m, d); }
+
+  // Which holiday it is today (used by "Auto")
+  function byDate(now) {
+    now = now || new Date();
+    var y = now.getFullYear(), D = 864e5;
+    if (within(now, day(y, 11, 31), day(y + 1, 0, 1)) || within(now, day(y, 0, 1), day(y, 0, 3))) return 'newyear';
+    if (within(now, day(y, 1, 7), day(y, 1, 15))) return 'valentines';
+    if (within(now, day(y, 2, 10), day(y, 2, 18))) return 'stpatricks';
+    var e = easter(y); if (within(now, new Date(e - 7 * D), new Date(+e + D))) return 'easter';
+    if (within(now, day(y, 6, 1), day(y, 6, 6))) return 'july4';
+    if (within(now, day(y, 9, 15), day(y, 10, 1))) return 'halloween';
+    var t = thanksgiving(y); if (within(now, new Date(t - 7 * D), new Date(+t + D))) return 'thanksgiving';
+    if (within(now, day(y, 11, 1), day(y, 11, 27))) return 'christmas';
+    return '';
+  }
+
+  // colours: hub & M&M Air use --blue/--pink (and --mamin-*), the Lounge uses --accent
+  var T = {
+    christmas:    { name: 'Christmas',        icon: '\uD83C\uDF84', c1: '#1f7a3a', c1d: '#0f4d24', c2: '#d6303f', accent: '#b8323a',
+                    top: 'lights', colors: ['#e53935', '#43a047', '#fdd835', '#1e88e5', '#fb8c00'], wire: '#0f4d24',
+                    fx: [{ kind: 'fall', items: ['\u2744', '\u2022', '\u2022'], color: '#fff', n: 36 }] },
+    halloween:    { name: 'Halloween',        icon: '\uD83C\uDF83', c1: '#4a2466', c1d: '#2a1239', c2: '#f57c00', accent: '#e86a10',
+                    top: 'lights', colors: ['#ff8f00', '#8e24aa', '#ff8f00', '#43a047'], wire: '#1a1a1a',
+                    fx: [{ kind: 'fly', items: ['\uD83E\uDD87'], n: 6 }, { kind: 'fall', items: ['\uD83C\uDF42', '\uD83C\uDF41'], n: 10 }, { kind: 'spiders', n: 3 }] },
+    thanksgiving: { name: 'Thanksgiving',     icon: '\uD83E\uDD83', c1: '#7a4a1f', c1d: '#4e2c10', c2: '#e07b1a', accent: '#b5651d',
+                    top: 'bunting', colors: ['#c0392b', '#e67e22', '#f1c40f', '#8e5a2b'],
+                    fx: [{ kind: 'fall', items: ['\uD83C\uDF41', '\uD83C\uDF42', '\uD83C\uDF43'], n: 22 }] },
+    valentines:   { name: 'Valentine\u2019s Day', icon: '\uD83D\uDC95', c1: '#c2185b', c1d: '#880e4f', c2: '#ff4f8b', accent: '#d81b60',
+                    top: 'bunting', colors: ['#ff4f8b', '#ffffff', '#e53935', '#f8bbd0'],
+                    fx: [{ kind: 'rise', items: ['\u2764\uFE0F', '\uD83D\uDC95', '\uD83D\uDC97'], n: 18 }] },
+    stpatricks:   { name: 'St. Patrick\u2019s Day', icon: '\u2618\uFE0F', c1: '#1b8a3c', c1d: '#0d5a24', c2: '#e0b31b', accent: '#1b8a3c',
+                    top: 'bunting', colors: ['#1b8a3c', '#ffffff', '#f39c12', '#4caf50'],
+                    fx: [{ kind: 'fall', items: ['\u2618\uFE0F', '\uD83C\uDF40'], n: 20 }] },
+    easter:       { name: 'Easter',           icon: '\uD83D\uDC23', c1: '#7e8ce0', c1d: '#5560b0', c2: '#f48fb1', accent: '#9575cd',
+                    top: 'bunting', colors: ['#f8bbd0', '#b3e5fc', '#fff59d', '#c5e1a5', '#d1c4e9'],
+                    fx: [{ kind: 'fall', items: ['\uD83C\uDF38', '\uD83E\uDD5A', '\uD83C\uDF3C'], n: 18 }] },
+    july4:        { name: '4th of July',      icon: '\uD83C\uDF86', c1: '#1c3f94', c1d: '#0f2560', c2: '#d32f2f', accent: '#c62828',
+                    top: 'bunting', colors: ['#d32f2f', '#ffffff', '#1c3f94'],
+                    fx: [{ kind: 'fireworks' }, { kind: 'fall', items: ['\u2605'], color: '#fff', n: 14 }] },
+    newyear:      { name: 'New Year',         icon: '\uD83C\uDF89', c1: '#222', c1d: '#000', c2: '#d4a017', accent: '#b8860b',
+                    top: 'lights', colors: ['#ffd54f', '#ffffff', '#ffca28'], wire: '#444',
+                    fx: [{ kind: 'confetti', n: 50 }, { kind: 'fireworks' }] },
+    birthday:     { name: 'Birthday',         icon: '\uD83C\uDF82', c1: '#7b3fe4', c1d: '#5221a8', c2: '#ff5fa2', accent: '#7c5cbf',
+                    top: 'bunting', colors: ['#ff5fa2', '#ffd54f', '#4fc3f7', '#81c784', '#ba68c8'],
+                    fx: [{ kind: 'rise', items: ['\uD83C\uDF88', '\uD83C\uDF88', '\uD83C\uDF81'], n: 14 }, { kind: 'confetti', n: 30 }] },
+    snow:         { name: 'Snow day',         icon: '\u2744\uFE0F', c1: '#3a7bd5', c1d: '#1d4f91', c2: '#7fc8f8', accent: '#3a7bd5',
+                    top: '', fx: [{ kind: 'fall', items: ['\u2744', '\u2022', '\u2022', '\u2022'], color: '#fff', n: 60 }] },
+    party:        { name: 'Party',            icon: '\uD83E\uDD73', c1: '#e53987', c1d: '#a3195b', c2: '#ffb300', accent: '#e53987',
+                    top: 'bunting', colors: ['#e53935', '#fdd835', '#43a047', '#1e88e5', '#8e24aa'],
+                    fx: [{ kind: 'confetti', n: 70 }] }
+  };
+
+  function current() {
+    var st = MaminSettings.get(), t = st.theme || (st.christmasMode ? 'christmas' : '');
+    if (t === 'auto') t = byDate();
+    return T[t] ? t : '';
+  }
+
+  function css(th) {
+    var c = 'html.mamin-theme{--blue:' + th.c1 + ';--blue-dark:' + th.c1d + ';--pink:' + th.c2 + ';--pink-light:' + th.c2 + '33;'
+      + '--mamin-blue:' + th.c1 + ';--mamin-blue-dark:' + th.c1d + ';--mamin-pink:' + th.c2 + ';--mamin-pink-light:' + th.c2 + '33;--accent:' + th.accent + ';}'
+      + '#mamin-fx{position:fixed;inset:0;pointer-events:none;z-index:9000;overflow:hidden}'
+      + '#mamin-fx i{position:absolute;font-style:normal;line-height:1;will-change:transform}'
+      + '#mamin-fx .fall{top:-6vh;animation:mt-fall linear infinite}'
+      + '#mamin-fx .rise{bottom:-8vh;animation:mt-rise linear infinite}'
+      + '#mamin-fx .fly{left:-10vw;animation:mt-fly linear infinite}'
+      + '#mamin-fx .conf{top:-3vh;width:7px;height:12px;border-radius:2px;animation:mt-conf linear infinite}'
+      + '#mamin-fx .spider{top:0;width:1px;background:rgba(80,80,80,.6);animation:mt-spider ease-in-out infinite alternate}'
+      + '#mamin-fx .spider::after{content:"\uD83D\uDD77\uFE0F";position:absolute;bottom:-14px;left:-11px;font-size:22px}'
+      + '@keyframes mt-fall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(3vw,55vh) rotate(180deg)}100%{transform:translate(-1vw,112vh) rotate(360deg)}}'
+      + '@keyframes mt-rise{0%{transform:translate(0,0)}50%{transform:translate(-3vw,-55vh)}100%{transform:translate(2vw,-115vh)}}'
+      + '@keyframes mt-fly{0%{transform:translate(0,0)}25%{transform:translate(30vw,-6vh)}50%{transform:translate(60vw,4vh)}75%{transform:translate(90vw,-5vh)}100%{transform:translate(125vw,2vh)}}'
+      + '@keyframes mt-conf{0%{transform:translate(0,0) rotate(0) rotateY(0)}100%{transform:translate(4vw,110vh) rotate(720deg) rotateY(1080deg)}}'
+      + '@keyframes mt-spider{0%{height:6vh}100%{height:24vh}}'
+      + '#mamin-top{position:relative;height:30px;overflow:hidden;z-index:60;pointer-events:none}'
+      + '#mamin-top b{position:absolute;top:6px;width:9px;height:14px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:mt-twinkle 1.8s ease-in-out infinite}'
+      + '#mamin-top b::before{content:"";position:absolute;left:2px;top:-3px;width:5px;height:4px;border-radius:1px;background:#3b3b3b}'
+      + '#mamin-top s{position:absolute;top:3px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:20px solid}'
+      + '@keyframes mt-twinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.45;filter:brightness(.7)}}'
+      + '#mamin-fw{position:fixed;inset:0;pointer-events:none;z-index:8999}'
+      + '@media (prefers-reduced-motion:reduce){#mamin-fx,#mamin-fw{display:none}#mamin-top b{animation:none}}';
+    return c;
+  }
+
+  function topStrip(th) {
+    if (!th.top) return null;
+    var el = document.createElement('div'); el.id = 'mamin-top';
+    var w = window.innerWidth;
+    if (th.top === 'lights') {
+      el.style.background = 'linear-gradient(' + th.wire + ',' + th.wire + ') 0 5px/100% 2px no-repeat';
+      for (var i = 0; i * 38 < w + 40; i++) {
+        var b = document.createElement('b'), c = th.colors[i % th.colors.length];
+        b.style.left = (i * 38 + 10) + 'px'; b.style.background = c; b.style.boxShadow = '0 0 8px 2px ' + c;
+        b.style.animationDelay = (-(i * 0.37) % 1.8) + 's'; el.appendChild(b);
+      }
+    } else {
+      el.style.background = 'linear-gradient(#777,#777) 0 2px/100% 1px no-repeat';
+      for (var j = 0; j * 30 < w + 30; j++) {
+        var f = document.createElement('s'); f.style.left = (j * 30) + 'px'; f.style.borderTopColor = th.colors[j % th.colors.length];
+        el.appendChild(f);
+      }
+    }
+    return el;
+  }
+
+  function effects(th) {
+    var box = document.createElement('div'); box.id = 'mamin-fx';
+    var CONF = ['#e53935', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#ff5fa2', '#ffffff'];
+    (th.fx || []).forEach(function (fx) {
+      if (fx.kind === 'fireworks') { fireworks(); return; }
+      for (var k = 0; k < (fx.n || 10); k++) {
+        var e = document.createElement('i'), r = Math.random();
+        if (fx.kind === 'confetti') {
+          e.className = 'conf'; e.style.left = (r * 100) + 'vw'; e.style.background = (th.colors && Math.random() < .6 ? th.colors : CONF)[k % 5 % ((th.colors || CONF).length)];
+          e.style.animationDuration = (6 + Math.random() * 7) + 's'; e.style.animationDelay = (-Math.random() * 13) + 's';
+        } else if (fx.kind === 'spiders') {
+          e.className = 'spider'; e.style.left = (10 + Math.random() * 80) + 'vw';
+          e.style.animationDuration = (4 + Math.random() * 4) + 's'; e.style.animationDelay = (-Math.random() * 6) + 's';
+        } else {
+          e.className = fx.kind; e.textContent = fx.items[k % fx.items.length];
+          if (fx.color) { e.style.color = fx.color; e.style.textShadow = '0 0 3px rgba(120,140,170,.7)'; }
+          var small = e.textContent === '\u2022';
+          e.style.fontSize = (small ? 6 + Math.random() * 8 : fx.kind === 'fly' ? 22 + Math.random() * 14 : 14 + Math.random() * 14) + 'px';
+          if (fx.kind === 'fly') { e.style.top = (8 + Math.random() * 45) + 'vh'; e.style.animationDuration = (11 + Math.random() * 10) + 's'; e.style.animationDelay = (-Math.random() * 20) + 's'; }
+          else { e.style.left = (r * 100) + 'vw'; e.style.animationDuration = (9 + Math.random() * 12) + 's'; e.style.animationDelay = (-Math.random() * 20) + 's'; }
+          e.style.opacity = (0.55 + Math.random() * 0.45).toFixed(2);
+        }
+        box.appendChild(e);
+      }
+    });
+    return box;
+  }
+
+  // gentle fireworks in the upper part of the screen
+  function fireworks() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cv = document.createElement('canvas'); cv.id = 'mamin-fw'; document.body.appendChild(cv);
+    var ctx = cv.getContext('2d'), parts = [], W, H, next = 0;
+    function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; } size(); addEventListener('resize', size);
+    var COLS = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#ffffff', '#ff80ab'];
+    function burst() {
+      var x = W * (0.15 + Math.random() * 0.7), y = H * (0.12 + Math.random() * 0.3), c = COLS[Math.random() * COLS.length | 0], n = 46;
+      for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2, sp = 1.6 + Math.random() * 1.8; parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: c }); }
+    }
+    function tick(t) {
+      if (t > next) { burst(); next = t + 1800 + Math.random() * 2600; }
+      ctx.clearRect(0, 0, W, H);
+      for (var i = parts.length - 1; i >= 0; i--) {
+        var p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.vx *= 0.985; p.vy *= 0.985; p.life -= 0.011;
+        if (p.life <= 0) { parts.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1; requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function apply() {
+    var key = current(); if (!key) return;
+    if (/^\/admin(\/|$)/.test(location.pathname)) return;
+    var th = T[key];
+    document.documentElement.classList.add('mamin-theme', 'mamin-theme-' + key);
+    if (key === 'christmas') document.documentElement.classList.add('mamin-xmas');
+    var st = document.createElement('style'); st.id = 'mamin-theme-style'; st.textContent = css(th);
+    (document.head || document.documentElement).appendChild(st);
+    function decorate() {
+      var top = topStrip(th); if (top) document.body.insertBefore(top, document.body.firstChild);
+      document.body.appendChild(effects(th));
+    }
+    if (document.body) decorate(); else document.addEventListener('DOMContentLoaded', decorate);
+  }
+
+  return { list: T, byDate: byDate, current: current, apply: apply };
 })();
+MaminThemes.apply();
 
 // ============================================================
 // Little "Admin" link next to the copyright, only for Mac

@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#123E78">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mamin Admin">
+<script src="/mamin-auth.js"></script>
 <style>
   :root{ --blue:#1E5AA8; --blue-dark:#123E78; --pink:#FF5FA2; --pink-light:#FFD6E8; --ink:#1A1A2E;
          --ok:#17a35a; --warn:#e69500; --bad:#e0435c; --line:#e7ebf1; }
@@ -72,6 +73,14 @@
   .sw input:checked + .sl::before{ transform:translateX(24px); }
   .sw input:disabled + .sl{ opacity:.5; cursor:default; }
   .ann{ padding:10px 0 18px; }
+  .theme-note{ font-size:.85rem; opacity:.7; margin:2px 0 12px; }
+  .themes{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; padding-bottom:18px; }
+  .themes button{ display:flex; align-items:center; gap:10px; text-align:left; padding:12px; border-radius:12px; border:2px solid var(--line);
+    background:white; font-family:inherit; font-weight:700; font-size:.95rem; color:var(--ink); cursor:pointer; }
+  .themes button .e{ font-size:1.5rem; line-height:1; }
+  .themes button small{ display:block; font-weight:400; font-size:.75rem; opacity:.6; }
+  .themes button:hover{ border-color:#cfd8e3; }
+  .themes button.on{ border-color:var(--pink); background:#fff1f7; }
   .ann .btns{ display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
   .preview{ margin-top:12px; background:linear-gradient(90deg,#1E5AA8,#FF5FA2); color:white; text-align:center; padding:9px 14px; border-radius:10px; font-weight:700; font-size:.9rem; }
   .foot{ text-align:center; font-size:.8rem; opacity:.55; margin-top:24px; line-height:1.6; }
@@ -131,9 +140,9 @@
     </div>
 
     <div class="card">
-      <h2>Holidays</h2>
-      <div class="row"><div class="ic">&#127876;</div><div class="tx"><b>Christmas mode</b><span>Snow, twinkling lights and red &amp; green on all 3 sites</span></div>
-        <span class="state" id="st-xmas"></span><label class="sw"><input type="checkbox" id="sw-xmas"><span class="sl"></span></label></div>
+      <h2>Holidays &amp; themes</h2>
+      <div class="theme-note" id="themeNote"></div>
+      <div class="themes" id="themes"></div>
     </div>
 
     <div class="card">
@@ -194,8 +203,7 @@
       st.className = 'state ' + (on ? 'on' : 'off');
       st.textContent = on ? (k === 'air' || k === 'lounge' ? 'Open' : 'On') : (k === 'air' || k === 'lounge' ? 'Closed' : 'Paused');
     });
-    document.getElementById('sw-xmas').checked = !!S.christmasMode;
-    var sx = document.getElementById('st-xmas'); sx.className = 'state ' + (S.christmasMode ? 'on' : 'off'); sx.textContent = S.christmasMode ? 'On' : 'Off';
+    renderThemes();
     var p = document.getElementById('annPreview');
     p.style.display = S.announcement ? 'block' : 'none';
     p.textContent = S.announcement || '';
@@ -233,9 +241,22 @@
       save(upd);
     });
   });
-  document.getElementById('sw-xmas').addEventListener('change', function(e){
-    save({ christmasMode: e.target.checked }, e.target.checked ? 'Christmas mode on \u{1F384}' : 'Christmas mode off');
-  });
+  function themeNow(){ return S.theme || (S.christmasMode ? 'christmas' : ''); }
+  function renderThemes(){
+    var box = document.getElementById('themes'), cur = themeNow(), L = MaminThemes.list, today = MaminThemes.byDate();
+    var items = [['', '\u26AA', 'Off', 'Normal look'], ['auto', '\uD83D\uDCC5', 'Auto', today ? 'Today: ' + L[today].name : 'Picks by the date']];
+    Object.keys(L).forEach(function(k){ items.push([k, L[k].icon, L[k].name, '']); });
+    box.innerHTML = '';
+    items.forEach(function(it){
+      var b = document.createElement('button'); b.type = 'button'; b.className = it[0] === cur ? 'on' : '';
+      b.innerHTML = '<span class="e">' + it[1] + '</span><span>' + it[2] + (it[3] ? '<small>' + it[3] + '</small>' : '') + '</span>';
+      b.onclick = function(){ save({ theme: it[0] }, it[0] ? (it[2] + ' theme on') : 'Theme off'); };
+      box.appendChild(b);
+    });
+    var shown = cur === 'auto' ? today : cur;
+    document.getElementById('themeNote').textContent = shown ? 'Showing now: ' + L[shown].icon + ' ' + L[shown].name
+      : (cur === 'auto' ? 'Auto is on \u2014 no holiday today, so the sites look normal.' : 'Pick a look for all 3 sites.');
+  }
   document.getElementById('btnLogout').addEventListener('click', function(){
     if (!confirm('Sign everyone out of Mamin, M&M Air and M&M Lounge?')) return;
     save({ logoutEveryone: true }, 'Everyone signed out \u2713');
