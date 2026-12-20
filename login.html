@@ -113,11 +113,13 @@
     var msg = document.getElementById('msg');
     var n = document.getElementById('name').value, p = document.getElementById('pw').value;
     if (!n.trim() || !p.trim()){ msg.className='msg err'; msg.textContent='Please fill in both fields.'; return; }
-    var u = MaminAuth.login(n, p);
-    if (!u){ msg.className='msg err'; msg.textContent=MaminAuth.errorText(); document.getElementById('pw').value=''; return; }
-    msg.className='msg ok'; msg.textContent='Hi, ' + MaminAuth.firstName(u) + '! You’re signed in.';
-    var go = nextUrl();
-    setTimeout(function(){ if (go) location.href = go; else show(); }, 900);
+    msg.className='msg'; msg.textContent='Checking\u2026';
+    MaminAuth.login(n, p).then(function(u){
+      if (!u){ msg.className='msg err'; msg.textContent=MaminAuth.errorText(); document.getElementById('pw').value=''; return; }
+      msg.className='msg ok'; msg.textContent='Hi, ' + MaminAuth.firstName(u) + '! You’re signed in.';
+      var go = nextUrl();
+      setTimeout(function(){ if (go) location.href = go; else show(); }, 900);
+    });
   }
   document.getElementById('name').addEventListener('keydown', function(e){ if(e.key==='Enter') document.getElementById('pw').focus(); });
   document.getElementById('pw').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });

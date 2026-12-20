@@ -45,6 +45,19 @@
   .btn.ghost:hover{ border-color:var(--blue); }
   .btn.danger{ background:var(--bad); } .btn.danger:hover{ background:#b92f45; }
   .btn:disabled{ opacity:.5; cursor:default; }
+  .mem-head, .mem{ display:grid; grid-template-columns:1.3fr 1.1fr 110px 44px; gap:10px; align-items:center; }
+  .mem-head{ font-size:.7rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; opacity:.5; padding:10px 0 4px; }
+  .mem{ padding:8px 0; border-top:1px solid var(--line); }
+  .mem input, .mem select{ width:100%; padding:9px 10px; border:2px solid var(--line); border-radius:9px; font:inherit; font-size:.92rem; background:white; min-width:0; }
+  .mem input:focus, .mem select:focus{ outline:none; border-color:var(--blue); }
+  .mem input:disabled, .mem select:disabled{ background:#f3f4f7; color:#555; }
+  .mem .del{ width:40px; height:40px; border:none; border-radius:9px; background:#fdecef; color:var(--bad); font-size:1.1rem; cursor:pointer; }
+  .mem .del:disabled{ opacity:.25; cursor:default; }
+  .mem-btns{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:14px 0 6px; }
+  .mem-note{ font-size:.85rem; font-weight:700; color:var(--bad); }
+  .mem-note.dirty{ color:#b7791f; }
+  .mem-foot{ font-size:.8rem; opacity:.6; padding:4px 0 18px; }
+  @media (max-width:600px){ .mem-head{ display:none; } .mem{ grid-template-columns:1fr 1fr; } .mem select{ grid-column:1; } .mem .del{ justify-self:end; } }
   .gb{ display:flex; gap:14px; align-items:flex-start; padding:14px 0; border-top:1px solid var(--line); }
   #gbList .gb:first-child{ border-top:none; }
   .gb .tx{ flex:1; min-width:0; } .gb .tx b{ font-size:.95rem; } .gb .tx small{ opacity:.55; margin-left:6px; }
@@ -152,6 +165,18 @@
         <button class="btn danger" type="button" id="btnLogout">Sign out all</button></div>
     </div>
 
+    <div class="card" id="memCard" style="display:none">
+      <h2>Members &amp; passwords</h2>
+      <div class="mem-head"><span>Name</span><span>Password</span><span>Role</span><span></span></div>
+      <div id="memList"></div>
+      <div class="mem-btns">
+        <button class="btn ghost" type="button" id="btnAddMem">+ Add member</button>
+        <button class="btn" type="button" id="btnSaveMem">Save members</button>
+        <span class="mem-note" id="memNote"></span>
+      </div>
+      <div class="mem-foot">Changing someone&rsquo;s name, password or role signs them out, so they sign in again with the new one. Your admin password (for this page) is separate and stays in Cloudflare.</div>
+    </div>
+
     <div class="card">
       <h2>Holidays &amp; themes</h2>
       <div class="theme-note" id="themeNote"></div>
@@ -192,7 +217,7 @@
 
 <script>
   var API = 'https://mamin.macmellors.workers.dev';
-  var creds = null, S = null, M = null, G = null;
+  var creds = null, S = null, M = null, G = null, A = null, memDirty = false;
 
   function call(update){
     return fetch(API + '/admin', {
@@ -235,6 +260,7 @@
     renderThemes();
     renderMail();
     renderBook();
+    if (!memDirty) renderMembers();
     var p = document.getElementById('annPreview');
     p.style.display = S.announcement ? 'block' : 'none';
     p.textContent = S.announcement || '';
@@ -244,19 +270,19 @@
 
   function save(update, okText){
     setStatus('saving', 'Saving\u2026');
-    document.querySelectorAll('#dash input, #dash button').forEach(function(x){ x.disabled = true; });
+    document.querySelectorAll('#dash input, #dash button, #dash select').forEach(function(x){ x.disabled = true; });
     return call(update).then(function(res){
-      document.querySelectorAll('#dash input, #dash button').forEach(function(x){ x.disabled = false; });
-      if (!res.ok){ setStatus('error', res.error || 'Couldn\u2019t save'); render(); return; }
-      S = res.settings; if (res.mail) M = res.mail; if (res.guestbook) G = res.guestbook; render(); setStatus('saved', okText || 'Saved \u2713');
+      document.querySelectorAll('#dash input, #dash button, #dash select').forEach(function(x){ if (!x.dataset.lock) x.disabled = false; });
+      if (!res.ok){ setStatus('error', res.error || 'Couldn\u2019t save'); if (update && update.members) document.getElementById('memNote').textContent = res.error || ''; else render(); return; }
+      S = res.settings; if (res.mail) M = res.mail; if (res.guestbook) G = res.guestbook; if (res.accounts){ A = res.accounts; memDirty = false; } render(); setStatus('saved', okText || 'Saved \u2713');
     }).catch(function(){
-      document.querySelectorAll('#dash input, #dash button').forEach(function(x){ x.disabled = false; });
+      document.querySelectorAll('#dash input, #dash button, #dash select').forEach(function(x){ if (!x.dataset.lock) x.disabled = false; });
       setStatus('error', 'Couldn\u2019t reach the Worker'); render();
     });
   }
 
   function showDash(res){
-    S = res.settings; M = res.mail || null; G = res.guestbook || null;
+    S = res.settings; M = res.mail || null; G = res.guestbook || null; A = res.accounts || null;
     document.getElementById('signinView').style.display = 'none';
     document.getElementById('dash').style.display = 'block';
     document.getElementById('hdrRight').style.display = 'flex';
@@ -298,6 +324,45 @@
   });
   document.getElementById('btnTest').addEventListener('click', function(){
     save({ testEmail: true }, 'Test email sent \u2709\uFE0F');
+  });
+
+  var ADMIN = 'Mac M.';
+  function renderMembers(){
+    var card = document.getElementById('memCard');
+    if (!A){ card.style.display = 'none'; return; }   // older Worker without member editing
+    card.style.display = '';
+    var box = document.getElementById('memList'); box.innerHTML = '';
+    A.forEach(function(a){ addMemRow(a); });
+    setMemNote('');
+  }
+  function addMemRow(a){
+    var me = a && a.name === ADMIN;
+    var row = document.createElement('div'); row.className = 'mem';
+    row.dataset.was = a ? a.name : '';
+    row.innerHTML = '<input class="n" placeholder="Name" maxlength="40"><input class="p" placeholder="Password" maxlength="60" autocomplete="off" spellcheck="false">'
+      + '<select class="r"><option value="member">Member</option><option value="owner">Owner</option></select>'
+      + '<button class="del" type="button" title="Remove">&#10005;</button>';
+    row.querySelector('.n').value = a ? a.name : '';
+    row.querySelector('.p').value = a ? a.password : '';
+    row.querySelector('.r').value = a ? a.role : 'member';
+    if (me) ['.n', '.r', '.del'].forEach(function(q){ var x = row.querySelector(q); x.disabled = true; x.dataset.lock = '1'; });
+    row.querySelector('.del').onclick = function(){
+      var nm = row.querySelector('.n').value.trim();
+      if (nm && !confirm('Remove ' + nm + '? They\u2019ll be signed out and can\u2019t sign in anymore (after you click Save members).')) return;
+      row.remove(); markDirty();
+    };
+    row.querySelectorAll('input, select').forEach(function(x){ x.addEventListener('input', markDirty); x.addEventListener('change', markDirty); });
+    document.getElementById('memList').appendChild(row);
+    return row;
+  }
+  function setMemNote(t, dirty){ var n = document.getElementById('memNote'); n.textContent = t; n.className = 'mem-note' + (dirty ? ' dirty' : ''); }
+  function markDirty(){ memDirty = true; setMemNote('Not saved yet', true); }
+  document.getElementById('btnAddMem').addEventListener('click', function(){ addMemRow(null).querySelector('.n').focus(); markDirty(); });
+  document.getElementById('btnSaveMem').addEventListener('click', function(){
+    var list = Array.prototype.map.call(document.querySelectorAll('#memList .mem'), function(r){
+      return { was: r.dataset.was || undefined, name: r.querySelector('.n').value, password: r.querySelector('.p').value, role: r.querySelector('.r').value };
+    });
+    save({ members: list }, 'Members saved \u2713');
   });
 
   function renderBook(){

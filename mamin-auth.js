@@ -1,16 +1,8 @@
 // ============================================================
 // MAMIN ACCOUNTS — one login for Mamin, M&M Air and M&M Lounge
-// To add a member: copy one of the lines below and fill in their name and password.
-// role can be 'owner' or 'member'.
-// NOTE: this file is public on GitHub, so anyone who looks can see these passwords.
+// Members and passwords are kept privately by the Mamin Worker.
+// Add, remove or change them at mamin.is-cool.dev/admin (not here).
 // ============================================================
-var ACCOUNTS = [
-  { name: 'Mac M.',           password: 'Iammac5820',   role: 'owner'  },
-  { name: 'Minnie M.',        password: 'rocks',        role: 'owner'  },
-  // Add members below:
-  { name: 'Jorie Mellors',    password: 'Boogerbooger', role: 'member' },
-  { name: 'Nicholas Mellors', password: '987654321',    role: 'member' },
-];
 
 // ============================================================
 // Admin switches (set at mamin.is-cool.dev/admin, stored by the Mamin Worker)
@@ -20,7 +12,7 @@ var MAMIN_API = 'https://mamin.macmellors.workers.dev';
 var MaminSettings = (function () {
   var KEY = 'mamin_settings', OFF = 'mamin_clock_offset';
   var DEFAULTS = { passesPaused: false, walletPaused: false, loginsPaused: false,
-                   airClosed: false, loungeClosed: false, announcement: '', christmasMode: false, theme: '', logoutAt: 0, updatedAt: 0 };
+                   airClosed: false, loungeClosed: false, announcement: '', christmasMode: false, theme: '', logoutAt: 0, updatedAt: 0, members: null };
   function get() {
     try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return Object.assign({}, DEFAULTS, s); } catch (e) {}
     return Object.assign({}, DEFAULTS);
@@ -62,28 +54,40 @@ var MaminAuth = (function () {
       var u = JSON.parse(raw), st = MaminSettings.get();
       // Signed out by the admin (sign-ins paused, or "sign everyone out")
       if (st.loginsPaused || (st.logoutAt && !(u.at >= st.logoutAt))) { api.logout(); return null; }
-      // Make sure the account still exists (in case it was removed or renamed)
-      var acct = ACCOUNTS.find(function (a) { return a.name === u.name; });
-      if (!acct) { localStorage.removeItem(KEY); return null; }
-      return { name: acct.name, role: acct.role };
+      if (!u.token) { localStorage.removeItem(KEY); return null; }   // from before sign-ins moved to the Worker
+      // Make sure the account still exists and wasn't changed (name, password or role) since signing in
+      var role = u.role;
+      if (Array.isArray(st.members)) {
+        var acct = st.members.find(function (a) { return a.name === u.name; });
+        if (!acct || u.at < (acct.since || 0)) { localStorage.removeItem(KEY); return null; }
+        role = acct.role;
+      }
+      return { name: u.name, role: role };
     } catch (e) { return null; }
   };
 
+  // Checks the name and password with the Mamin Worker. Gives back a promise: the user, or null.
   api.login = function (name, password) {
     api.lastError = '';
-    if (MaminSettings.get().loginsPaused) { api.lastError = 'paused'; return null; }
-    name = String(name || '').trim().toLowerCase();
-    password = String(password || '').trim();
-    var acct = ACCOUNTS.find(function (a) {
-      return a.name.toLowerCase() === name && a.password === password;
-    });
-    if (!acct) { api.lastError = 'wrong'; return null; }
-    try { localStorage.setItem(KEY, JSON.stringify({ name: acct.name, role: acct.role, at: MaminSettings.serverNow() })); } catch (e) {}
-    return { name: acct.name, role: acct.role };
+    if (MaminSettings.get().loginsPaused) { api.lastError = 'paused'; return Promise.resolve(null); }
+    return fetch(MAMIN_API + '/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: String(name || ''), password: String(password || '') })
+    }).then(function (r) { return r.json(); }).then(function (res) {
+      if (!res.ok) { api.lastError = res.error === 'paused' ? 'paused' : 'wrong'; return null; }
+      try { localStorage.setItem(KEY, JSON.stringify({ name: res.name, role: res.role, at: res.at, token: res.token })); } catch (e) {}
+      return { name: res.name, role: res.role };
+    }).catch(function () { api.lastError = 'offline'; return null; });
+  };
+
+  api.token = function () {
+    try { return (JSON.parse(localStorage.getItem(KEY) || 'null') || {}).token || ''; } catch (e) { return ''; }
   };
 
   api.errorText = function () {
-    return api.lastError === 'paused' ? 'Sign-ins are paused right now. Try again later!' : 'Wrong name or password. Try again!';
+    return api.lastError === 'paused' ? 'Sign-ins are paused right now. Try again later!'
+      : api.lastError === 'offline' ? 'Couldn\u2019t reach Mamin. Check your internet and try again.'
+      : 'Wrong name or password. Try again!';
   };
 
   api.logout = function () {
