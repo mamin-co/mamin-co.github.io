@@ -32,7 +32,8 @@ var MaminSettings = (function () {
       var after = JSON.stringify(Object.assign({}, DEFAULTS, s));
       if (before !== after) {
         try { localStorage.setItem(KEY, after); } catch (e) {}
-        location.reload();
+        // the Window Seat doesn't reload in the middle of a flight; it picks up changes next time it opens
+        if (!document.documentElement.classList.contains('mamin-noreload')) location.reload();
       }
     }).catch(function () {});
   }
@@ -142,6 +143,7 @@ var MaminAuth = (function () {
   }
   if (document.body) run(); else document.addEventListener('DOMContentLoaded', run);
   MaminSettings.refresh();
+  setInterval(function () { if (!document.hidden) MaminSettings.refresh(); }, 120000);   // screens left open (scanner, projector) keep up with Admin
 })();
 
 // ============================================================
@@ -217,7 +219,14 @@ var MaminThemes = (function () {
   function current() {
     var st = MaminSettings.get(), t = st.theme || (st.christmasMode ? 'christmas' : '');
     if (t === 'auto') t = byDate();
+    if (t && !T[t]) selfUpdate();   // a theme this copy doesn't know: this file is an old saved copy
     return T[t] ? t : '';
+  }
+  // Fetch the newest copy of the site files past the browser's saved copy, then reload (once per tab)
+  function selfUpdate() {
+    try { if (sessionStorage.getItem('mamin_selfupdate')) return; sessionStorage.setItem('mamin_selfupdate', '1'); } catch (e) { return; }
+    fetch('/mamin-auth.js', { cache: 'reload' }).then(function () { return fetch(location.href, { cache: 'reload' }); })
+      .then(function () { location.reload(); }).catch(function () {});
   }
 
   function css(th) {
