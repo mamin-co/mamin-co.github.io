@@ -247,7 +247,7 @@ var MaminThemes = (function () {
       // a frame of Christmas lights around the whole screen
       + '#mamin-lights{position:fixed;inset:0;pointer-events:none;z-index:9001}'
       + '#mamin-lights .w{position:absolute;background:' + th.wire + '}'
-      + '#mamin-lights b{position:absolute;width:12px;height:18px;margin:-9px 0 0 -6px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:mt-blink 1.1s steps(1) infinite}'
+      + '#mamin-lights b{position:absolute;width:12px;height:18px;margin:0 0 0 -6px;transform-origin:50% 0;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:mt-blink 1.1s steps(1) infinite}'
       + '#mamin-lights b::before{content:"";position:absolute;left:3px;top:-4px;width:6px;height:5px;border-radius:1px;background:#2b2b2b}'
       + '@keyframes mt-blink{0%,100%{opacity:1;filter:brightness(1.2)}50%{opacity:.35;filter:brightness(.6)}}'
       // red and green everywhere
@@ -275,7 +275,9 @@ var MaminThemes = (function () {
       for (var y = 20 + gap; y < H - 30; y += gap) { pts.push([7, y, 90]); pts.push([W - 7, y, -90]); }
       pts.forEach(function (p) {
         var b = document.createElement('b'), c = th.colors[k % th.colors.length];
-        b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px'; b.style.transform = 'rotate(' + p[2] + 'deg) translateY(9px)';
+        // aim every bulb at the middle of the screen
+        var ang = Math.atan2(H / 2 - p[1], W / 2 - p[0]) * 180 / Math.PI - 90;
+        b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px'; b.style.transform = 'rotate(' + ang.toFixed(1) + 'deg) translateY(4px)';
         b.style.background = c; b.style.boxShadow = '0 0 10px 3px ' + c;
         b.style.animationDelay = (k % 2 ? -0.55 : 0) + 's'; k++;
         el.appendChild(b);
