@@ -180,6 +180,9 @@ var MaminThemes = (function () {
     christmas:    { name: 'Christmas',        icon: '\uD83C\uDF84', c1: '#1f7a3a', c1d: '#0f4d24', c2: '#d6303f', accent: '#b8323a',
                     top: 'lights', colors: ['#e53935', '#43a047', '#fdd835', '#1e88e5', '#fb8c00'], wire: '#0f4d24',
                     fx: [{ kind: 'fall', items: ['\u2744', '\u2022', '\u2022'], color: '#fff', n: 36 }] },
+    ultra:        { name: 'Ultra Christmas',  icon: '\uD83C\uDF85', c1: '#15803d', c1d: '#0b4d23', c2: '#dc2626', accent: '#c81e1e',
+                    top: 'frame', colors: ['#ff2a2a', '#22d35e', '#ff2a2a', '#22d35e', '#ffe14d'], wire: '#0b3d1c', ultra: true,
+                    fx: [{ kind: 'fall', items: ['\u2744', '\u2022', '\u2022', '\u2745', '\u2022'], color: '#fff', n: 120 }] },
     halloween:    { name: 'Halloween',        icon: '\uD83C\uDF83', c1: '#4a2466', c1d: '#2a1239', c2: '#f57c00', accent: '#e86a10',
                     top: 'lights', colors: ['#ff8f00', '#8e24aa', '#ff8f00', '#43a047'], wire: '#1a1a1a',
                     fx: [{ kind: 'fly', items: ['\uD83E\uDD87'], n: 6 }, { kind: 'fall', items: ['\uD83C\uDF42', '\uD83C\uDF41'], n: 10 }, { kind: 'spiders', n: 3 }] },
@@ -239,12 +242,51 @@ var MaminThemes = (function () {
       + '#mamin-top s{position:absolute;top:3px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:20px solid}'
       + '@keyframes mt-twinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.45;filter:brightness(.7)}}'
       + '#mamin-fw{position:fixed;inset:0;pointer-events:none;z-index:8999}'
-      + '@media (prefers-reduced-motion:reduce){#mamin-fx,#mamin-fw{display:none}#mamin-top b{animation:none}}';
+      + '@media (prefers-reduced-motion:reduce){#mamin-fx,#mamin-fw{display:none}#mamin-top b,#mamin-lights b{animation:none}}';
+    if (th.ultra) c += ''
+      // a frame of Christmas lights around the whole screen
+      + '#mamin-lights{position:fixed;inset:0;pointer-events:none;z-index:9001}'
+      + '#mamin-lights .w{position:absolute;background:' + th.wire + '}'
+      + '#mamin-lights b{position:absolute;width:12px;height:18px;margin:-9px 0 0 -6px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:mt-blink 1.1s steps(1) infinite}'
+      + '#mamin-lights b::before{content:"";position:absolute;left:3px;top:-4px;width:6px;height:5px;border-radius:1px;background:#2b2b2b}'
+      + '@keyframes mt-blink{0%,100%{opacity:1;filter:brightness(1.2)}50%{opacity:.35;filter:brightness(.6)}}'
+      // red and green everywhere
+      + 'html.mamin-ultra:not(.mamin-nobg) body{background:repeating-linear-gradient(135deg,#fff1f1 0 28px,#effcf2 28px 56px) fixed !important}'
+      + 'html.mamin-ultra ::selection{background:#dc2626;color:#fff}'
+      + 'html.mamin-ultra #mamin-fx i{text-shadow:0 0 1px #3d6a9e,0 0 2px #3d6a9e,0 0 6px rgba(60,95,140,.7) !important}'
+      // gate scanner corners and line
+      + 'html.mamin-ultra .box i:nth-child(odd){border-color:#ff2a2a !important}html.mamin-ultra .box i:nth-child(even){border-color:#22d35e !important}'
+      + 'html.mamin-ultra .box .line{background:#22d35e !important;box-shadow:0 0 14px #22d35e !important}';
     return c;
   }
 
+  function lightFrame(th) {
+    var el = document.createElement('div'); el.id = 'mamin-lights';
+    function build() {
+      el.innerHTML = '';
+      var W = innerWidth, H = innerHeight, gap = 46, k = 0, pts = [];
+      ['top', 'bottom', 'left', 'right'].forEach(function (side) {
+        var w = document.createElement('i'); w.className = 'w';
+        w.style.cssText = side === 'top' ? 'left:0;right:0;top:6px;height:2px' : side === 'bottom' ? 'left:0;right:0;bottom:6px;height:2px'
+          : side === 'left' ? 'top:0;bottom:0;left:6px;width:2px' : 'top:0;bottom:0;right:6px;width:2px';
+        el.appendChild(w);
+      });
+      for (var x = 20; x < W; x += gap) { pts.push([x, 7, 180]); pts.push([x, H - 7, 0]); }
+      for (var y = 20 + gap; y < H - 30; y += gap) { pts.push([7, y, 90]); pts.push([W - 7, y, -90]); }
+      pts.forEach(function (p) {
+        var b = document.createElement('b'), c = th.colors[k % th.colors.length];
+        b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px'; b.style.transform = 'rotate(' + p[2] + 'deg) translateY(9px)';
+        b.style.background = c; b.style.boxShadow = '0 0 10px 3px ' + c;
+        b.style.animationDelay = (k % 2 ? -0.55 : 0) + 's'; k++;
+        el.appendChild(b);
+      });
+    }
+    build(); addEventListener('resize', build);
+    return el;
+  }
+
   function topStrip(th) {
-    if (!th.top) return null;
+    if (!th.top || th.top === 'frame') return null;
     var el = document.createElement('div'); el.id = 'mamin-top';
     var w = window.innerWidth;
     if (th.top === 'lights') {
@@ -319,14 +361,17 @@ var MaminThemes = (function () {
   function apply() {
     var key = current(); if (!key) return;
     if (/^\/admin(\/|$)/.test(location.pathname)) return;
+    if (/[?&]kiosk=1/.test(location.search)) return;   // pass shown inside the gate scanner: the scanner is already decorated
     var th = T[key];
     document.documentElement.classList.add('mamin-theme', 'mamin-theme-' + key);
-    if (key === 'christmas') document.documentElement.classList.add('mamin-xmas');
+    if (key === 'christmas' || key === 'ultra') document.documentElement.classList.add('mamin-xmas');
+    if (th.ultra) document.documentElement.classList.add('mamin-ultra');
     var st = document.createElement('style'); st.id = 'mamin-theme-style'; st.textContent = css(th);
     (document.head || document.documentElement).appendChild(st);
     function decorate() {
       var top = topStrip(th); if (top) document.body.insertBefore(top, document.body.firstChild);
       document.body.appendChild(effects(th));
+      if (th.top === 'frame') document.body.appendChild(lightFrame(th));
     }
     if (document.body) decorate(); else document.addEventListener('DOMContentLoaded', decorate);
   }
