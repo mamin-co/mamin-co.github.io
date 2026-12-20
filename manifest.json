@@ -1,14 +1,22 @@
 {
+  "id": "/app/",
   "name": "Mamin",
   "short_name": "Mamin",
-  "description": "Mamin — home of M&M Air and M&M Lounge",
-  "start_url": "./",
+  "description": "Mamin — M&M Air, M&M Lounge, your member card and more",
+  "start_url": "/app/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#DCEBFB",
+  "orientation": "any",
+  "background_color": "#123E78",
   "theme_color": "#123E78",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "My member card", "url": "/card/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "M&M Air", "url": "/air/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "M&M Lounge", "url": "/lounge/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

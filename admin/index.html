@@ -58,6 +58,12 @@
   .mem-note.dirty{ color:#b7791f; }
   .mem-foot{ font-size:.8rem; opacity:.6; padding:4px 0 18px; }
   @media (max-width:600px){ .mem-head{ display:none; } .mem{ grid-template-columns:1fr 1fr; } .mem select{ grid-column:1; } .mem .del{ justify-self:end; } }
+  .ff{ display:grid; grid-template-columns:1fr 130px 90px; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); }
+  #ffList .ff:first-child{ border-top:none; }
+  .ff input{ width:100%; padding:8px 10px; border:2px solid var(--line); border-radius:9px; font:inherit; text-align:right; }
+  .ff .tr{ font-size:.75rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; opacity:.65; }
+  .ff-small{ font-size:.82rem; opacity:.65; padding-top:8px; }
+  #ffLog div{ font-size:.85rem; padding:5px 0; border-top:1px dashed var(--line); }
   .gb{ display:flex; gap:14px; align-items:flex-start; padding:14px 0; border-top:1px solid var(--line); }
   #gbList .gb:first-child{ border-top:none; }
   .gb .tx{ flex:1; min-width:0; } .gb .tx b{ font-size:.95rem; } .gb .tx small{ opacity:.55; margin-left:6px; }
@@ -199,6 +205,23 @@
       <div id="gbList"></div>
     </div>
 
+    <div class="card" id="paCard" style="display:none">
+      <h2>&#9992;&#65039; Captain announcement</h2>
+      <div class="ann">
+        <textarea class="t" id="paText" rows="2" maxlength="300" placeholder="e.g. We&rsquo;re starting our descent into Palm Bay. Please return your seats to the upright position."></textarea>
+        <div class="btns"><button class="btn" type="button" id="btnPA">&#128227; Send to Window Seats</button></div>
+        <div class="ff-small" id="paLast"></div>
+      </div>
+    </div>
+
+    <div class="card" id="ffCard" style="display:none">
+      <h2>&#9992;&#65039; Frequent flyer miles</h2>
+      <div id="ffList"></div>
+      <div class="btns" style="padding:12px 0 6px"><button class="btn ghost" type="button" id="btnFF">Save miles</button></div>
+      <div class="ff-small" style="padding-bottom:6px">Members earn miles when their boarding pass is scanned at the gate on the day of the flight (2&times; in First, 1.5&times; in Premium). Blue &rarr; Silver at 1,500 &rarr; Gold at 4,000 &rarr; Platinum at 8,000.</div>
+      <div id="ffLog"></div>
+    </div>
+
     <div class="card">
       <h2>Announcement banner</h2>
       <div class="ann">
@@ -217,7 +240,7 @@
 
 <script>
   var API = 'https://mamin.macmellors.workers.dev';
-  var creds = null, S = null, M = null, G = null, A = null, memDirty = false;
+  var creds = null, S = null, M = null, G = null, A = null, P = null, F = null, memDirty = false;
 
   function call(update){
     return fetch(API + '/admin', {
@@ -260,6 +283,8 @@
     renderThemes();
     renderMail();
     renderBook();
+    renderFlyers();
+    document.getElementById('paLast').textContent = P ? 'Last sent ' + new Date(P.at).toLocaleString() + ': \u201C' + P.text + '\u201D' : '';
     if (!memDirty) renderMembers();
     var p = document.getElementById('annPreview');
     p.style.display = S.announcement ? 'block' : 'none';
@@ -274,7 +299,7 @@
     return call(update).then(function(res){
       document.querySelectorAll('#dash input, #dash button, #dash select').forEach(function(x){ if (!x.dataset.lock) x.disabled = false; });
       if (!res.ok){ setStatus('error', res.error || 'Couldn\u2019t save'); if (update && update.members) document.getElementById('memNote').textContent = res.error || ''; else render(); return; }
-      S = res.settings; if (res.mail) M = res.mail; if (res.guestbook) G = res.guestbook; if (res.accounts){ A = res.accounts; memDirty = false; } render(); setStatus('saved', okText || 'Saved \u2713');
+      S = res.settings; if (res.mail) M = res.mail; if (res.guestbook) G = res.guestbook; if (res.accounts){ A = res.accounts; memDirty = false; } if ('pa' in res) P = res.pa; if (res.flyers) F = res.flyers; render(); setStatus('saved', okText || 'Saved \u2713');
     }).catch(function(){
       document.querySelectorAll('#dash input, #dash button, #dash select').forEach(function(x){ if (!x.dataset.lock) x.disabled = false; });
       setStatus('error', 'Couldn\u2019t reach the Worker'); render();
@@ -282,7 +307,8 @@
   }
 
   function showDash(res){
-    S = res.settings; M = res.mail || null; G = res.guestbook || null; A = res.accounts || null;
+    S = res.settings; M = res.mail || null; G = res.guestbook || null; A = res.accounts || null; P = res.pa || null; F = res.flyers || null;
+    if ('pa' in res) document.getElementById('paCard').style.display = '';
     document.getElementById('signinView').style.display = 'none';
     document.getElementById('dash').style.display = 'block';
     document.getElementById('hdrRight').style.display = 'flex';
@@ -363,6 +389,37 @@
       return { was: r.dataset.was || undefined, name: r.querySelector('.n').value, password: r.querySelector('.p').value, role: r.querySelector('.r').value };
     });
     save({ members: list }, 'Members saved \u2713');
+  });
+
+  function tierOf(m){ return m >= 8000 ? 'Platinum' : m >= 4000 ? 'Gold' : m >= 1500 ? 'Silver' : 'Blue'; }
+  function renderFlyers(){
+    var card = document.getElementById('ffCard');
+    if (!F || !A){ card.style.display = 'none'; return; }
+    card.style.display = '';
+    var box = document.getElementById('ffList'); box.innerHTML = '';
+    A.forEach(function(a){
+      var m = F.byName[a.name] || 0, row = document.createElement('div'); row.className = 'ff';
+      row.innerHTML = '<b></b><input type="number" min="0" step="10"><span class="tr"></span>';
+      row.querySelector('b').textContent = a.name; row.querySelector('input').value = m; row.querySelector('input').dataset.name = a.name;
+      row.querySelector('.tr').textContent = tierOf(m);
+      box.appendChild(row);
+    });
+    var log = document.getElementById('ffLog'); log.innerHTML = '';
+    (F.log || []).forEach(function(e){
+      var d = document.createElement('div');
+      d.textContent = '\u2708\uFE0F ' + e.name + ' +' + e.miles.toLocaleString() + ' \u00B7 ' + e.flight + ' to ' + e.to + ' \u00B7 ' + new Date(e.at).toLocaleString();
+      log.appendChild(d);
+    });
+  }
+  document.getElementById('btnFF').addEventListener('click', function(){
+    var set = {};
+    document.querySelectorAll('#ffList input').forEach(function(i){ set[i.dataset.name] = +i.value || 0; });
+    save({ setMiles: set }, 'Miles saved \u2713');
+  });
+  document.getElementById('btnPA').addEventListener('click', function(){
+    var t = document.getElementById('paText').value.trim();
+    if (!t){ setStatus('error', 'Type an announcement first'); return; }
+    save({ pa: t }, 'Announcement sent \u2713').then(function(){ if (P && P.text === t) document.getElementById('paText').value = ''; });
   });
 
   function renderBook(){

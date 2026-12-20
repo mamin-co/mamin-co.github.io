@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mamin</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#123E78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mamin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="/mamin-auth.js"></script>
+<style>
+  :root{ --blue:#1E5AA8; --blue-dark:#123E78; --pink:#FF5FA2; --lounge:#7c5cbf; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html.mamin-ultra body{ background:linear-gradient(160deg,var(--blue-dark),var(--blue) 55%,var(--pink)) fixed !important; }
+  html{ min-height:100%; background:linear-gradient(160deg,var(--blue-dark),var(--blue) 55%,var(--pink)); }
+  body{ margin:0; min-height:100vh; font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif; color:white;
+    background:linear-gradient(160deg,var(--blue-dark),var(--blue) 55%,var(--pink)) fixed;
+    padding:max(22px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom)); }
+  .wrap{ max-width:720px; margin:0 auto; }
+  .hello{ display:flex; align-items:center; gap:14px; margin:6px 0 22px; }
+  .hello img{ width:56px; height:56px; border-radius:16px; box-shadow:0 6px 18px rgba(0,0,0,.2); }
+  .hello h1{ margin:0; font-size:1.6rem; } .hello p{ margin:2px 0 0; opacity:.85; font-size:.95rem; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; }
+  .tile{ display:flex; flex-direction:column; justify-content:space-between; min-height:118px; padding:16px; border-radius:20px; text-decoration:none; color:#1A1A2E;
+    background:rgba(255,255,255,.95); box-shadow:0 10px 26px rgba(0,0,0,.14); transition:transform .15s; }
+  .tile:active{ transform:scale(.97); }
+  .tile .i{ font-size:2rem; line-height:1; }
+  .tile b{ font-size:1.02rem; } .tile small{ display:block; opacity:.6; font-size:.78rem; margin-top:2px; }
+  .tile.air{ border-bottom:5px solid var(--blue); } .tile.lounge{ border-bottom:5px solid var(--lounge); } .tile.card{ border-bottom:5px solid var(--pink); }
+  .tile.owner{ background:rgba(255,255,255,.82); border-bottom:5px solid #FFD54F; }
+  h2{ font-size:.78rem; letter-spacing:2px; text-transform:uppercase; opacity:.85; margin:26px 4px 10px; }
+  .miles{ margin-top:4px; font-weight:800; font-size:.9rem; color:#FFE58A; }
+  .install{ margin-top:26px; background:rgba(0,0,0,.22); border-radius:18px; padding:16px 18px; font-size:.92rem; line-height:1.5; }
+  .install b{ font-size:1rem; }
+  .install button{ margin-top:10px; padding:11px 20px; border:none; border-radius:12px; background:white; color:var(--blue-dark); font:inherit; font-weight:800; cursor:pointer; }
+  .foot{ margin-top:24px; text-align:center; opacity:.7; font-size:.8rem; }
+  .foot a{ color:white; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hello"><img src="/icon-192.png" alt=""><div><h1 id="hi">Mamin</h1><p id="sub">M&amp;M Air &middot; M&amp;M Lounge</p><div class="miles" id="miles"></div></div></div>
+
+  <div class="grid">
+    <a class="tile air" href="/air/"><span class="i">&#9992;&#65039;</span><span><b>M&amp;M Air</b><small>Flights &amp; boarding passes</small></span></a>
+    <a class="tile lounge" href="/lounge/"><span class="i">&#128715;&#65039;</span><span><b>M&amp;M Lounge</b><small>Guestbook, menu &amp; more</small></span></a>
+    <a class="tile card" href="/card/" id="tCard"><span class="i">&#127915;</span><span><b>My member card</b><small>Show or print it</small></span></a>
+    <a class="tile" href="/login.html?next=%2Fapp%2F" id="tSign"><span class="i">&#128100;</span><span><b id="signTxt">Sign in</b><small id="signSub">One login for everything</small></span></a>
+  </div>
+
+  <div id="ownerBox" style="display:none">
+    <h2>Owner tools</h2>
+    <div class="grid">
+      <a class="tile owner" href="/air/window/"><span class="i">&#129695;</span><span><b>Window Seat</b><small>Plane window view</small></span></a>
+      <a class="tile owner" href="/air/scan/"><span class="i">&#128247;</span><span><b>Gate Scanner</b><small>Boarding passes</small></span></a>
+      <a class="tile owner" href="/lounge/scan/"><span class="i">&#127915;</span><span><b>Lounge Scanner</b><small>Member cards</small></span></a>
+      <a class="tile owner" href="/lounge/slides/"><span class="i">&#128250;</span><span><b>Lounge Slides</b><small>For the projector</small></span></a>
+      <a class="tile owner" href="/admin/" id="tAdmin"><span class="i">&#9881;&#65039;</span><span><b>Admin</b><small>Switches &amp; settings</small></span></a>
+    </div>
+  </div>
+
+  <div class="install" id="install" style="display:none"></div>
+  <div class="foot"><a href="/">mamin.is-cool.dev</a></div>
+</div>
+<script>
+(function(){
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
+  var u = MaminAuth.user();
+  if (u){
+    document.getElementById('hi').textContent = 'Hi, ' + MaminAuth.firstName(u) + '!';
+    document.getElementById('signTxt').textContent = 'Sign out';
+    document.getElementById('signSub').textContent = 'Signed in as ' + u.name;
+    document.getElementById('tSign').href = '#';
+    document.getElementById('tSign').onclick = function(e){ e.preventDefault(); if (confirm('Sign out of Mamin?')){ MaminAuth.logout(); location.reload(); } };
+    if (u.role === 'owner') document.getElementById('ownerBox').style.display = '';
+    if (u.name !== 'Mac M.') document.getElementById('tAdmin').style.display = 'none';
+    fetch(MAMIN_API + '/card', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: u.name, token: MaminAuth.token() }) })
+      .then(function(r){ return r.json(); }).then(function(res){
+        if (res.ok) document.getElementById('miles').textContent = '\u2708\uFE0F ' + res.miles.toLocaleString() + ' miles \u00B7 ' + res.tier;
+      }).catch(function(){});
+  } else document.getElementById('tCard').href = '/login.html?next=%2Fcard%2F';
+
+  // How to install (only shown when it's open in a normal browser tab)
+  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  var box = document.getElementById('install');
+  if (!standalone){
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    box.style.display = '';
+    box.innerHTML = ios
+      ? '<b>&#128242; Get the Mamin app</b><br>In Safari, tap the Share button <b>&#11014;&#65039;</b>, then <b>Add to Home Screen</b>.'
+      : '<b>&#128187; Get the Mamin app</b><br>In Chrome or Edge, click the install icon at the right end of the address bar, or the menu &rarr; <b>Install Mamin</b>.';
+    var later;
+    addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault(); later = e;
+      box.innerHTML = '<b>&#128187; Get the Mamin app</b><br>Install Mamin like a real app, with its own icon and window.<br><button type="button" id="inst">Install Mamin</button>';
+      document.getElementById('inst').onclick = function(){ later.prompt(); };
+    });
+    addEventListener('appinstalled', function(){ box.innerHTML = '<b>&#9989; Installed!</b> Open Mamin from your Start menu or home screen.'; });
+  }
+})();
+</script>
+</body>
+</html>

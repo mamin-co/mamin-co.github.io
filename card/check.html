@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" class="mamin-nobg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Member Check &mdash; Mamin</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<script src="/mamin-auth.js"></script>
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; min-height:100%; }
+  body{ font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif; color:white; min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center;
+    background:#1d1530; transition:background .3s; padding:24px; }
+  body.ok{ background:linear-gradient(160deg,#1f8a4c,#0f5a30); }
+  body.bad{ background:linear-gradient(160deg,#c62828,#7f1414); }
+  .icon{ font-size:clamp(70px,16vh,140px); line-height:1; }
+  h1{ margin:2vh 0 0; font-size:clamp(28px,7vh,64px); letter-spacing:.05em; }
+  .who{ font-size:clamp(22px,5vh,44px); font-weight:800; margin-top:2vh; }
+  .tags{ margin-top:2.4vh; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .tags span{ padding:.45em 1em; border-radius:30px; background:rgba(255,255,255,.2); font-weight:800; letter-spacing:.1em; text-transform:uppercase; font-size:clamp(13px,2.4vh,20px); }
+  .tags .Gold{ background:linear-gradient(135deg,#ffe58a,#d4a017); color:#3a2a00; } .tags .Platinum{ background:linear-gradient(135deg,#f3f5f8,#8b96a8); color:#1a1a2e; }
+  .tags .Silver{ background:linear-gradient(135deg,#eef1f5,#aab3bf); color:#1a1a2e; }
+  .tick{ display:inline-flex; align-items:center; justify-content:center; width:1.15em; height:1.15em; border-radius:50%; background:white; color:#1f8a4c; font-size:.8em; font-weight:900; }
+  .note{ margin-top:3vh; opacity:.85; font-size:clamp(14px,2.3vh,20px); }
+  .links{ margin-top:4vh; } .links a{ color:white; font-weight:700; }
+</style>
+</head>
+<body>
+<div id="out"><div class="icon">&#8987;</div><h1>Checking&hellip;</h1></div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search), m = q.get('m') || '', kiosk = q.get('kiosk') === '1', out = document.getElementById('out');
+  var links = kiosk ? '' : '<div class="links"><a href="/">Mamin home</a> &middot; <a href="/lounge/">M&amp;M Lounge</a></div>';
+  function bad(title, note){
+    document.body.className = 'bad';
+    out.innerHTML = '<div class="icon">&#10006;</div><h1>' + title + '</h1><div class="note">' + note + '</div>' + links;
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  if (!m){ bad('NOT A MEMBER CARD', 'This code isn\u2019t a Mamin member card.'); return; }
+  fetch(MAMIN_API + '/card?m=' + encodeURIComponent(m), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(res){
+    if (!res.ok){ bad('CARD NOT VALID', res.removed ? 'This member isn\u2019t part of Mamin anymore.' : 'This card isn\u2019t real, or it\u2019s an old one.'); return; }
+    var first = res.name.split(' ')[0];
+    document.body.className = 'ok';
+    out.innerHTML = '<div class="icon"><span class="tick">&#10003;</span></div><h1>WELCOME, ' + esc(first.toUpperCase()) + '!</h1>'
+      + '<div class="who">' + esc(res.name) + '</div>'
+      + '<div class="tags"><span>' + (res.role === 'owner' ? 'Owner' : 'Member') + '</span><span class="' + res.tier + '">' + res.tier + '</span><span>&#9992;&#65039; ' + res.miles.toLocaleString() + ' miles</span></div>'
+      + '<div class="note">Mamin member \u00B7 Welcome to M&amp;M Lounge</div>' + links;
+  }).catch(function(){ bad('CAN\u2019T CHECK', 'Couldn\u2019t reach Mamin. Check the internet.'); });
+})();
+</script>
+</body>
+</html>

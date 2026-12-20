@@ -183,8 +183,21 @@ var MaminThemes = (function () {
                     top: 'lights', colors: ['#e53935', '#43a047', '#fdd835', '#1e88e5', '#fb8c00'], wire: '#0f4d24',
                     fx: [{ kind: 'fall', items: ['\u2744', '\u2022', '\u2022'], color: '#fff', n: 36 }] },
     ultra:        { name: 'Ultra Christmas',  icon: '\uD83C\uDF85', c1: '#15803d', c1d: '#0b4d23', c2: '#dc2626', accent: '#c81e1e',
-                    top: 'frame', colors: ['#ff2a2a', '#22d35e', '#ff2a2a', '#22d35e', '#ffe14d'], wire: '#0b3d1c', ultra: true,
+                    top: 'frame', colors: ['#ff2a2a', '#22d35e', '#ff2a2a', '#22d35e', '#ffe14d'], wire: '#0b3d1c', ultra: true, snowy: true,
+                    stripes: ['#fff1f1', '#effcf2'], scan: ['#ff2a2a', '#22d35e'],
                     fx: [{ kind: 'fall', items: ['\u2744', '\u2022', '\u2022', '\u2745', '\u2022'], color: '#fff', n: 120 }] },
+    ultrahalloween: { name: 'Ultra Halloween', icon: '\uD83E\uDD87', c1: '#3b1a5a', c1d: '#1f0b33', c2: '#ff7a00', accent: '#e86a10',
+                    top: 'frame', colors: ['#ff7a00', '#a239ff', '#ff7a00', '#39ff14'], wire: '#111', ultra: true, flicker: true,
+                    stripes: ['#fff0e0', '#f1e6ff'], scan: ['#ff7a00', '#a239ff'],
+                    fx: [{ kind: 'fly', items: ['\uD83E\uDD87'], n: 18 }, { kind: 'fall', items: ['\uD83C\uDF42', '\uD83C\uDF41', '\uD83D\uDC7B', '\uD83C\uDF83'], n: 26 }, { kind: 'spiders', n: 6 }] },
+    ultrajuly4:   { name: 'Ultra 4th of July', icon: '\uD83C\uDDFA\uD83C\uDDF8', c1: '#1c3f94', c1d: '#0f2560', c2: '#d32f2f', accent: '#c62828',
+                    top: 'frame', colors: ['#ff2a2a', '#ffffff', '#2a5bff'], wire: '#0f2560', ultra: true,
+                    stripes: ['#fff0f0', '#eef3ff'], scan: ['#ff2a2a', '#2a5bff'],
+                    fx: [{ kind: 'fireworks' }, { kind: 'fall', items: ['\u2605'], color: '#e53935', n: 35 }, { kind: 'fall', items: ['\u2605'], color: '#2a5bff', n: 35 }] },
+    ultrabirthday: { name: 'Ultra Birthday',  icon: '\uD83E\uDD73', c1: '#7b3fe4', c1d: '#5221a8', c2: '#ff5fa2', accent: '#7c5cbf',
+                    top: 'frame', colors: ['#ff4f9a', '#ffd54f', '#4fc3f7', '#69e07a', '#c77dff'], wire: '#5221a8', ultra: true,
+                    stripes: ['#fff0f7', '#f1ecff'], scan: ['#ff4f9a', '#4fc3f7'],
+                    fx: [{ kind: 'rise', items: ['\uD83C\uDF88', '\uD83C\uDF88', '\uD83C\uDF81', '\uD83C\uDF88'], n: 30 }, { kind: 'confetti', n: 120 }] },
     halloween:    { name: 'Halloween',        icon: '\uD83C\uDF83', c1: '#4a2466', c1d: '#2a1239', c2: '#f57c00', accent: '#e86a10',
                     top: 'lights', colors: ['#ff8f00', '#8e24aa', '#ff8f00', '#43a047'], wire: '#1a1a1a',
                     fx: [{ kind: 'fly', items: ['\uD83E\uDD87'], n: 6 }, { kind: 'fall', items: ['\uD83C\uDF42', '\uD83C\uDF41'], n: 10 }, { kind: 'spiders', n: 3 }] },
@@ -260,12 +273,15 @@ var MaminThemes = (function () {
       + '#mamin-lights b::before{content:"";position:absolute;left:3px;top:-4px;width:6px;height:5px;border-radius:1px;background:#2b2b2b}'
       + '@keyframes mt-blink{0%,100%{opacity:1;filter:brightness(1.2)}50%{opacity:.35;filter:brightness(.6)}}'
       // red and green everywhere
-      + 'html.mamin-ultra:not(.mamin-nobg) body{background:repeating-linear-gradient(135deg,#fff1f1 0 28px,#effcf2 28px 56px) fixed !important}'
-      + 'html.mamin-ultra ::selection{background:#dc2626;color:#fff}'
-      + 'html.mamin-ultra #mamin-fx i{text-shadow:0 0 1px #3d6a9e,0 0 2px #3d6a9e,0 0 6px rgba(60,95,140,.7) !important}'
+      + 'html.mamin-ultra:not(.mamin-nobg) body{background:repeating-linear-gradient(135deg,' + th.stripes[0] + ' 0 28px,' + th.stripes[1] + ' 28px 56px) fixed !important}'
+      + 'html.mamin-ultra ::selection{background:' + th.c2 + ';color:#fff}'
+      + (th.snowy ? 'html.mamin-ultra #mamin-fx i{text-shadow:0 0 1px #3d6a9e,0 0 2px #3d6a9e,0 0 6px rgba(60,95,140,.7) !important}' : '')
       // gate scanner corners and line
-      + 'html.mamin-ultra .box i:nth-child(odd){border-color:#ff2a2a !important}html.mamin-ultra .box i:nth-child(even){border-color:#22d35e !important}'
-      + 'html.mamin-ultra .box .line{background:#22d35e !important;box-shadow:0 0 14px #22d35e !important}';
+      + 'html.mamin-ultra .box i:nth-child(odd){border-color:' + th.scan[0] + ' !important}html.mamin-ultra .box i:nth-child(even){border-color:' + th.scan[1] + ' !important}'
+      + 'html.mamin-ultra .box .line{background:' + th.scan[1] + ' !important;box-shadow:0 0 14px ' + th.scan[1] + ' !important}'
+      // spooky flicker
+      + (th.flicker ? '#mamin-flicker{position:fixed;inset:0;pointer-events:none;z-index:8999;background:#0a0014;opacity:0;animation:mt-flick 9s infinite}'
+        + '@keyframes mt-flick{0%,86%,88.5%,91%,100%{opacity:0}87%{opacity:.55}90%{opacity:.35}}' : '');
     return c;
   }
 
@@ -382,6 +398,7 @@ var MaminThemes = (function () {
       var top = topStrip(th); if (top) document.body.insertBefore(top, document.body.firstChild);
       document.body.appendChild(effects(th));
       if (th.top === 'frame') document.body.appendChild(lightFrame(th));
+      if (th.flicker) { var fl = document.createElement('div'); fl.id = 'mamin-flicker'; document.body.appendChild(fl); }
     }
     if (document.body) decorate(); else document.addEventListener('DOMContentLoaded', decorate);
   }
