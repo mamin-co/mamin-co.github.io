@@ -45,6 +45,12 @@
   .btn.ghost:hover{ border-color:var(--blue); }
   .btn.danger{ background:var(--bad); } .btn.danger:hover{ background:#b92f45; }
   .btn:disabled{ opacity:.5; cursor:default; }
+  .gb{ display:flex; gap:14px; align-items:flex-start; padding:14px 0; border-top:1px solid var(--line); }
+  #gbList .gb:first-child{ border-top:none; }
+  .gb .tx{ flex:1; min-width:0; } .gb .tx b{ font-size:.95rem; } .gb .tx small{ opacity:.55; margin-left:6px; }
+  .gb .tx p{ margin:4px 0 0; font-size:.9rem; white-space:pre-line; overflow-wrap:anywhere; }
+  .gb .btn{ padding:8px 12px; font-size:.82rem; }
+  .gb-empty{ padding:14px 0; opacity:.6; font-size:.9rem; }
   .err{ color:var(--bad); font-weight:700; font-size:.9rem; margin-top:12px; min-height:1.2em; }
 
   /* dashboard */
@@ -163,6 +169,11 @@
       </div>
     </div>
 
+    <div class="card" id="gbCard" style="display:none">
+      <h2>M&amp;M Lounge guestbook</h2>
+      <div id="gbList"></div>
+    </div>
+
     <div class="card">
       <h2>Announcement banner</h2>
       <div class="ann">
@@ -181,7 +192,7 @@
 
 <script>
   var API = 'https://mamin.macmellors.workers.dev';
-  var creds = null, S = null, M = null;
+  var creds = null, S = null, M = null, G = null;
 
   function call(update){
     return fetch(API + '/admin', {
@@ -223,6 +234,7 @@
     });
     renderThemes();
     renderMail();
+    renderBook();
     var p = document.getElementById('annPreview');
     p.style.display = S.announcement ? 'block' : 'none';
     p.textContent = S.announcement || '';
@@ -236,7 +248,7 @@
     return call(update).then(function(res){
       document.querySelectorAll('#dash input, #dash button').forEach(function(x){ x.disabled = false; });
       if (!res.ok){ setStatus('error', res.error || 'Couldn\u2019t save'); render(); return; }
-      S = res.settings; if (res.mail) M = res.mail; render(); setStatus('saved', okText || 'Saved \u2713');
+      S = res.settings; if (res.mail) M = res.mail; if (res.guestbook) G = res.guestbook; render(); setStatus('saved', okText || 'Saved \u2713');
     }).catch(function(){
       document.querySelectorAll('#dash input, #dash button').forEach(function(x){ x.disabled = false; });
       setStatus('error', 'Couldn\u2019t reach the Worker'); render();
@@ -244,7 +256,7 @@
   }
 
   function showDash(res){
-    S = res.settings; M = res.mail || null;
+    S = res.settings; M = res.mail || null; G = res.guestbook || null;
     document.getElementById('signinView').style.display = 'none';
     document.getElementById('dash').style.display = 'block';
     document.getElementById('hdrRight').style.display = 'flex';
@@ -287,6 +299,26 @@
   document.getElementById('btnTest').addEventListener('click', function(){
     save({ testEmail: true }, 'Test email sent \u2709\uFE0F');
   });
+
+  function renderBook(){
+    var card = document.getElementById('gbCard');
+    if (!G){ card.style.display = 'none'; return; }   // older Worker without the guestbook
+    card.style.display = '';
+    var box = document.getElementById('gbList'); box.innerHTML = '';
+    if (!G.length){ box.innerHTML = '<div class="gb-empty">No notes yet.</div>'; return; }
+    G.slice().reverse().forEach(function(e){
+      var row = document.createElement('div'); row.className = 'gb';
+      row.innerHTML = '<div class="tx"><b></b><small></small><p></p></div><button class="btn danger" type="button">Delete</button>';
+      row.querySelector('b').textContent = e.name;
+      row.querySelector('small').textContent = new Date(e.time).toLocaleString();
+      row.querySelector('p').textContent = e.text;
+      row.querySelector('button').onclick = function(){
+        if (!confirm('Delete this note from ' + e.name + '?')) return;
+        save({ guestbookDelete: e.id }, 'Note deleted \u2713');
+      };
+      box.appendChild(row);
+    });
+  }
 
   function themeNow(){ return S.theme || (S.christmasMode ? 'christmas' : ''); }
   function renderThemes(){
