@@ -271,13 +271,12 @@ var MaminThemes = (function () {
           : side === 'left' ? 'top:0;bottom:0;left:6px;width:2px' : 'top:0;bottom:0;right:6px;width:2px';
         el.appendChild(w);
       });
-      for (var x = 20; x < W; x += gap) { pts.push([x, 7, 180]); pts.push([x, H - 7, 0]); }
-      for (var y = 20 + gap; y < H - 30; y += gap) { pts.push([7, y, 90]); pts.push([W - 7, y, -90]); }
+      for (var x = 20; x < W; x += gap) { pts.push([x, 7, 0]); pts.push([x, H - 7, 180]); }        // top: down, bottom: up
+      for (var y = 20 + gap; y < H - 30; y += gap) { pts.push([7, y, -90]); pts.push([W - 7, y, 90]); }  // left: right, right: left
       pts.forEach(function (p) {
         var b = document.createElement('b'), c = th.colors[k % th.colors.length];
-        // aim every bulb at the middle of the screen
-        var ang = Math.atan2(H / 2 - p[1], W / 2 - p[0]) * 180 / Math.PI - 90;
-        b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px'; b.style.transform = 'rotate(' + ang.toFixed(1) + 'deg) translateY(4px)';
+        // every bulb points straight in, away from its edge
+        b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px'; b.style.transform = 'rotate(' + p[2] + 'deg) translateY(4px)';
         b.style.background = c; b.style.boxShadow = '0 0 10px 3px ' + c;
         b.style.animationDelay = (k % 2 ? -0.55 : 0) + 's'; k++;
         el.appendChild(b);
