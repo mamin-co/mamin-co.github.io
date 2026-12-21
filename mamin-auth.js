@@ -144,6 +144,10 @@ var MaminAuth = (function () {
   if (document.body) run(); else document.addEventListener('DOMContentLoaded', run);
   MaminSettings.refresh();
   setInterval(function () { if (!document.hidden) MaminSettings.refresh(); }, 120000);   // screens left open (scanner, projector) keep up with Admin
+
+  // "© 2026 Mamin": always the current year
+  function fillYear() { document.querySelectorAll('.mamin-year').forEach(function (el) { el.textContent = new Date().getFullYear(); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillYear); else fillYear();
 })();
 
 // ============================================================
