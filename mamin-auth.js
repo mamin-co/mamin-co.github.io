@@ -12,7 +12,7 @@ var MAMIN_API = 'https://mamin.macmellors.workers.dev';
 var MaminSettings = (function () {
   var KEY = 'mamin_settings', OFF = 'mamin_clock_offset';
   var DEFAULTS = { passesPaused: false, walletPaused: false, loginsPaused: false,
-                   airClosed: false, loungeClosed: false, announcement: '', christmasMode: false, theme: '', logoutAt: 0, updatedAt: 0, members: null };
+                   airClosed: false, loungeClosed: false, cinemaClosed: false, announcement: '', christmasMode: false, theme: '', logoutAt: 0, updatedAt: 0, members: null };
   function get() {
     try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) return Object.assign({}, DEFAULTS, s); } catch (e) {}
     return Object.assign({}, DEFAULTS);
@@ -116,7 +116,8 @@ var MaminAuth = (function () {
   var isAdminPage = /^\/admin(\/|$)/.test(path);
   var isSlides = /\/slides(\/|$)/.test(path);   // the projector slideshow shows the announcement as its own slide
   var closed = (st.airClosed && /^\/air(\/|$)/.test(path)) ? 'M&amp;M Air'
-             : (st.loungeClosed && /^\/lounge(\/|$)/.test(path)) ? 'M&amp;M Lounge' : '';
+             : (st.loungeClosed && /^\/lounge(\/|$)/.test(path)) ? 'M&amp;M Lounge'
+             : (st.cinemaClosed && /^\/cinema(\/|$)/.test(path)) ? 'M&amp;M Cinema' : '';
 
   function run() {
     if (isAdminPage) return;
