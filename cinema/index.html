@@ -39,6 +39,8 @@
   .poster::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:12px; background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 6px,transparent 6px 10px); }
   .poster.pic{ background:#2a1015 !important; } .poster.pic::after{ display:none; } .poster img{ width:100%; height:100%; object-fit:cover; display:block; }
   .show .info{ flex:1; min-width:0; }
+  .pk-head{ display:flex; gap:14px; align-items:center; padding-right:30px; }
+  .pk-head .poster{ width:62px; height:90px; font-size:1.9rem; box-shadow:0 6px 14px rgba(74,7,17,.25); }
   .show .t{ font-weight:900; font-size:1.15rem; }
   .show .m{ font-size:.85rem; opacity:.7; margin-top:3px; }
   .show .time{ font-size:1.25rem; font-weight:900; color:var(--velvet); margin-top:6px; }
@@ -206,8 +208,9 @@
   ov.addEventListener('click', function(ev){ if (ev.target === ov) close(); });
   function pick(id, chosen, note){
     var s = SHOWS.find(function(x){ return x.id === id; }); if (!s) return;
-    var h = '<button class="x" type="button" aria-label="Close">&times;</button><h3>' + e(s.title) + '</h3>'
-      + '<div class="sub"><span class="rated">' + e(s.rated) + '</span>' + dayName(s.date) + ' at ' + t12(s.time) + ' &middot; ' + len(s.minutes) + '</div>'
+    var h = '<button class="x" type="button" aria-label="Close">&times;</button>'
+      + '<div class="pk-head">' + poster(s.title, s) + '<div><h3>' + e(s.title) + '</h3>'
+      + '<div class="sub"><span class="rated">' + e(s.rated) + '</span>' + dayName(s.date) + ' at ' + t12(s.time) + ' &middot; ' + len(s.minutes) + '</div></div></div>'
       + '<div class="room"><div class="plan">'
       +   '<div class="tag">TV &middot; front of the room</div><div class="tv"></div><div class="tvglow"></div>'
       +   '<button class="floor' + (chosen === 'Floor' ? ' mine' : '') + '" data-seat="Floor">&#128715; The floor &middot; ' + money(floorP(s)) + '<small>Right in front of the TV &middot; room for everyone' + (s.floor ? ' &middot; ' + s.floor + ' already here' : '') + '</small></button>'
