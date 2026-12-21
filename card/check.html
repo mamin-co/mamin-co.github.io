@@ -30,7 +30,7 @@
 <script>
 (function(){
   var q = new URLSearchParams(location.search), m = q.get('m') || '', kiosk = q.get('kiosk') === '1', out = document.getElementById('out');
-  var links = kiosk ? '' : '<div class="links"><a href="/">Mamin home</a> &middot; <a href="/lounge/">M&amp;M Lounge</a></div>';
+  var links = kiosk ? '' : '<div class="links"><a href="/">Mamin home</a> &middot; <a href="/lounge/">M&amp;M Lounge</a> &middot; <a href="/cinema/">M&amp;M Cinema</a></div>';
   function bad(title, note){
     document.body.className = 'bad';
     out.innerHTML = '<div class="icon">&#10006;</div><h1>' + title + '</h1><div class="note">' + note + '</div>' + links;

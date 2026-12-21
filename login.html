@@ -51,7 +51,7 @@
     background:var(--pink); padding:4px 10px; border-radius:20px; }
   .go-links{ display:grid; gap:10px; margin-top:20px; }
   .go-links a{ display:block; padding:12px; border-radius:10px; text-decoration:none; font-weight:800; color:white; }
-  .go-links .g-hub{ background:var(--blue-dark); } .go-links .g-air{ background:var(--blue); } .go-links .g-lounge{ background:#7c5cbf; }
+  .go-links .g-hub{ background:var(--blue-dark); } .go-links .g-air{ background:var(--blue); } .go-links .g-lounge{ background:#7c5cbf; } .go-links .g-cinema{ background:linear-gradient(180deg,#b3182f,#7a0e1c); }
   footer{ text-align:center; padding:22px; font-size:0.8rem; opacity:0.6; }
 </style>
 </head>
@@ -65,7 +65,7 @@
     <div class="card-top">
       <div class="eyebrow">Mamin Account</div>
       <h1 id="title">Sign in</h1>
-      <p>One account for Mamin, M&amp;M Air and M&amp;M Lounge.</p>
+      <p>One account for Mamin, M&amp;M Air, M&amp;M Lounge and M&amp;M Cinema.</p>
     </div>
 
     <div class="card-body" id="form-view">
@@ -86,13 +86,14 @@
         <a class="g-hub" href="/">Mamin home</a>
         <a class="g-air" href="/air/">M&amp;M Air</a>
         <a class="g-lounge" href="/lounge/">M&amp;M Lounge</a>
+        <a class="g-cinema" href="/cinema/">M&amp;M Cinema</a>
       </div>
       <button type="button" class="secondary" onclick="MaminAuth.logout(); show();">Sign out everywhere</button>
     </div>
   </div>
 </main>
 
-<footer>&copy; <span class="mamin-year">2026</span> Mamin &mdash; <a href="/air/" style="color:inherit;font-weight:700">M&amp;M Air</a> &middot; <a href="/lounge/" style="color:inherit;font-weight:700">M&amp;M Lounge</a></footer>
+<footer>&copy; <span class="mamin-year">2026</span> Mamin &mdash; <a href="/air/" style="color:inherit;font-weight:700">M&amp;M Air</a> &middot; <a href="/lounge/" style="color:inherit;font-weight:700">M&amp;M Lounge</a> &middot; <a href="/cinema/" style="color:inherit;font-weight:700">M&amp;M Cinema</a></footer>
 
 <script>
   function nextUrl(){
