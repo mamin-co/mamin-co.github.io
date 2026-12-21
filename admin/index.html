@@ -58,6 +58,17 @@
   .mem-note.dirty{ color:#b7791f; }
   .mem-foot{ font-size:.8rem; opacity:.6; padding:4px 0 18px; }
   @media (max-width:600px){ .mem-head{ display:none; } .mem{ grid-template-columns:1fr 1fr; } .mem select{ grid-column:1; } .mem .del{ justify-self:end; } }
+  .fl-wrap{ overflow-x:auto; margin:0 -4px; }
+  table.fl{ width:100%; border-collapse:collapse; min-width:940px; }
+  .fl td:nth-child(2){ min-width:150px; }
+  .fl th{ font-size:.68rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; opacity:.5; text-align:left; padding:10px 4px 4px; }
+  .fl td{ padding:5px 4px; border-top:1px solid var(--line); }
+  .fl input, .fl select{ width:100%; padding:8px 7px; border:2px solid var(--line); border-radius:8px; font:inherit; font-size:.88rem; background:white; min-width:0; }
+  .fl input:focus, .fl select:focus{ outline:none; border-color:var(--blue); }
+  .fl input:disabled{ background:#f3f4f7; color:#aaa; }
+  .fl .w-no{ width:84px; } .fl .w-code{ width:64px; } .fl .w-gate{ width:60px; } .fl .w-t{ width:112px; } .fl .w-n{ width:70px; } .fl .w-st{ width:128px; }
+  .fl tr.cx input:not(.st){ text-decoration:line-through; opacity:.6; }
+  .fl .del{ width:36px; height:36px; border:none; border-radius:8px; background:#fdecef; color:var(--bad); cursor:pointer; }
   .ff{ display:grid; grid-template-columns:1fr 130px 90px; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); }
   #ffList .ff:first-child{ border-top:none; }
   .ff input{ width:100%; padding:8px 10px; border:2px solid var(--line); border-radius:9px; font:inherit; text-align:right; }
@@ -205,6 +216,20 @@
       <div id="gbList"></div>
     </div>
 
+    <div class="card" id="flCard" style="display:none">
+      <h2>&#128747; Flights</h2>
+      <div class="fl-wrap"><table class="fl">
+        <thead><tr><th>Flight</th><th>To</th><th>Code</th><th>Gate</th><th>Departs</th><th>Mins</th><th>Fare $</th><th>Status</th><th>New time</th><th></th></tr></thead>
+        <tbody id="flList"></tbody>
+      </table></div>
+      <div class="mem-btns">
+        <button class="btn ghost" type="button" id="btnAddFl">+ Add flight</button>
+        <button class="btn" type="button" id="btnSaveFl">Save flights</button>
+        <span class="mem-note" id="flNote"></span>
+      </div>
+      <div class="mem-foot">Flight numbers start with HM (Hawaimin) or TX (Teximac). Changes show on every departure board, the booking pages, boarding passes and the Window Seat within about 2 minutes. Removing a flight makes its old boarding passes stop working.</div>
+    </div>
+
     <div class="card" id="paCard" style="display:none">
       <h2>&#9992;&#65039; Captain announcement</h2>
       <div class="ann">
@@ -240,7 +265,7 @@
 
 <script>
   var API = 'https://mamin.macmellors.workers.dev';
-  var creds = null, S = null, M = null, G = null, A = null, P = null, F = null, memDirty = false;
+  var creds = null, S = null, M = null, G = null, A = null, P = null, F = null, FL = null, memDirty = false, flDirty = false;
 
   function call(update){
     return fetch(API + '/admin', {
@@ -284,6 +309,7 @@
     renderMail();
     renderBook();
     renderFlyers();
+    if (!flDirty) renderFlights();
     document.getElementById('paLast').textContent = P ? 'Last sent ' + new Date(P.at).toLocaleString() + ': \u201C' + P.text + '\u201D' : '';
     if (!memDirty) renderMembers();
     var p = document.getElementById('annPreview');
@@ -299,7 +325,7 @@
     return call(update).then(function(res){
       document.querySelectorAll('#dash input, #dash button, #dash select').forEach(function(x){ if (!x.dataset.lock) x.disabled = false; });
       if (!res.ok){ setStatus('error', res.error || 'Couldn\u2019t save'); if (update && update.members) document.getElementById('memNote').textContent = res.error || ''; else render(); return; }
-      S = res.settings; if (res.mail) M = res.mail; if (res.guestbook) G = res.guestbook; if (res.accounts){ A = res.accounts; memDirty = false; } if ('pa' in res) P = res.pa; if (res.flyers) F = res.flyers; render(); setStatus('saved', okText || 'Saved \u2713');
+      S = res.settings; if (res.mail) M = res.mail; if (res.guestbook) G = res.guestbook; if (res.accounts){ A = res.accounts; memDirty = false; } if ('pa' in res) P = res.pa; if (res.flyers) F = res.flyers; if (res.flights){ FL = res.flights; flDirty = false; } render(); setStatus('saved', okText || 'Saved \u2713');
     }).catch(function(){
       document.querySelectorAll('#dash input, #dash button, #dash select').forEach(function(x){ if (!x.dataset.lock) x.disabled = false; });
       setStatus('error', 'Couldn\u2019t reach the Worker'); render();
@@ -307,7 +333,7 @@
   }
 
   function showDash(res){
-    S = res.settings; M = res.mail || null; G = res.guestbook || null; A = res.accounts || null; P = res.pa || null; F = res.flyers || null;
+    S = res.settings; M = res.mail || null; G = res.guestbook || null; A = res.accounts || null; P = res.pa || null; F = res.flyers || null; FL = res.flights || null;
     if ('pa' in res) document.getElementById('paCard').style.display = '';
     document.getElementById('signinView').style.display = 'none';
     document.getElementById('dash').style.display = 'block';
@@ -389,6 +415,57 @@
       return { was: r.dataset.was || undefined, name: r.querySelector('.n').value, password: r.querySelector('.p').value, role: r.querySelector('.r').value };
     });
     save({ members: list }, 'Members saved \u2713');
+  });
+
+  // ---------- flights ----------
+  function renderFlights(){
+    var card = document.getElementById('flCard');
+    if (!FL){ card.style.display = 'none'; return; }
+    card.style.display = '';
+    var tb = document.getElementById('flList'); tb.innerHTML = '';
+    FL.forEach(addFlRow);
+    document.getElementById('flNote').textContent = '';
+  }
+  function addFlRow(f){
+    f = f || { no: '', to: '', code: '', gate: '', depart: '12:00', minutes: 90, fare: 100 };
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td class="w-no"><input class="no" placeholder="HM 5" maxlength="8"></td>'
+      + '<td><input class="to" placeholder="Destination" maxlength="30"></td>'
+      + '<td class="w-code"><input class="code" placeholder="ABC" maxlength="3"></td>'
+      + '<td class="w-gate"><input class="gate" placeholder="A1" maxlength="4"></td>'
+      + '<td class="w-t"><input class="dep" type="time"></td>'
+      + '<td class="w-n"><input class="min" type="number" min="10" max="1200"></td>'
+      + '<td class="w-n"><input class="fare" type="number" min="0"></td>'
+      + '<td class="w-st"><select class="st"><option value="scheduled">Scheduled</option><option value="delayed">Delayed</option><option value="cancelled">Cancelled</option></select></td>'
+      + '<td class="w-t"><input class="newt" type="time"></td>'
+      + '<td><button class="del" type="button" title="Remove flight">&#10005;</button></td>';
+    var q = function(c){ return tr.querySelector('.' + c); };
+    q('no').value = f.no; q('to').value = f.to; q('code').value = f.code; q('gate').value = f.gate; q('dep').value = f.depart;
+    q('min').value = f.minutes; q('fare').value = f.fare; q('st').value = f.status || 'scheduled'; q('newt').value = f.delayedTo || '';
+    function sync(){ var st = q('st').value; q('newt').disabled = st !== 'delayed'; tr.classList.toggle('cx', st === 'cancelled');
+      if (st === 'delayed' && !q('newt').value && q('dep').value){ var p = q('dep').value.split(':'), m = (+p[0]) * 60 + (+p[1]) + 30; q('newt').value = String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); } }
+    sync();
+    tr.querySelectorAll('input, select').forEach(function(x){ x.addEventListener('input', flMark); x.addEventListener('change', function(){ sync(); flMark(); }); });
+    q('del').onclick = function(){
+      var no = q('no').value.trim();
+      if (no && !confirm('Remove flight ' + no + '? Its boarding passes will stop working (after you click Save flights).')) return;
+      tr.remove(); flMark();
+    };
+    document.getElementById('flList').appendChild(tr);
+    return tr;
+  }
+  function flMark(){ flDirty = true; var n = document.getElementById('flNote'); n.textContent = 'Not saved yet'; n.className = 'mem-note dirty'; }
+  document.getElementById('btnAddFl').addEventListener('click', function(){ addFlRow().querySelector('.no').focus(); flMark(); });
+  document.getElementById('btnSaveFl').addEventListener('click', function(){
+    var list = Array.prototype.map.call(document.querySelectorAll('#flList tr'), function(tr){
+      var q = function(c){ return tr.querySelector('.' + c).value; };
+      return { no: q('no'), to: q('to'), code: q('code'), gate: q('gate'), depart: q('dep'), minutes: q('min'), fare: q('fare'), status: q('st'), delayedTo: q('newt') };
+    });
+    save({ flights: list }, 'Flights saved \u2713').then(function(){
+      document.querySelectorAll('#flList tr').forEach(function(tr){ tr.querySelector('.newt').disabled = tr.querySelector('.st').value !== 'delayed'; });
+      var n = document.getElementById('flNote');
+      if (flDirty && document.getElementById('status').textContent.indexOf('saved') < 0){ n.textContent = document.getElementById('status').textContent; n.className = 'mem-note'; }
+    });
   });
 
   function tierOf(m){ return m >= 8000 ? 'Platinum' : m >= 4000 ? 'Gold' : m >= 1500 ? 'Silver' : 'Blue'; }
