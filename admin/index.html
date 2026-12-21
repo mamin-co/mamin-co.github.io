@@ -59,14 +59,18 @@
   .mem-foot{ font-size:.8rem; opacity:.6; padding:4px 0 18px; }
   @media (max-width:600px){ .mem-head{ display:none; } .mem{ grid-template-columns:1fr 1fr; } .mem select{ grid-column:1; } .mem .del{ justify-self:end; } }
   .fl-wrap{ overflow-x:auto; margin:0 -4px; }
-  table.fl{ width:100%; border-collapse:collapse; min-width:940px; }
-  .fl td:nth-child(2){ min-width:150px; }
+  table.fl{ width:100%; border-collapse:collapse; min-width:1050px; }
+  .fl td:nth-child(3){ min-width:150px; }
   .fl th{ font-size:.68rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; opacity:.5; text-align:left; padding:10px 4px 4px; }
   .fl td{ padding:5px 4px; border-top:1px solid var(--line); }
   .fl input, .fl select{ width:100%; padding:8px 7px; border:2px solid var(--line); border-radius:8px; font:inherit; font-size:.88rem; background:white; min-width:0; }
   .fl input:focus, .fl select:focus{ outline:none; border-color:var(--blue); }
   .fl input:disabled{ background:#f3f4f7; color:#aaa; }
-  .fl .w-no{ width:84px; } .fl .w-code{ width:64px; } .fl .w-gate{ width:60px; } .fl .w-t{ width:112px; } .fl .w-n{ width:70px; } .fl .w-st{ width:128px; }
+  .fl .w-al{ width:118px; } .fl .w-no{ width:84px; }
+  .fl .fno{ display:flex; align-items:center; border:2px solid var(--line); border-radius:8px; background:white; padding-left:8px; }
+  .fl .fno .pre{ font-weight:800; font-size:.88rem; opacity:.6; }
+  .fl .fno input{ border:none; padding-left:5px; }
+  .fl tr.cx .fno{ opacity:.6; } .fl .w-code{ width:64px; } .fl .w-gate{ width:60px; } .fl .w-t{ width:112px; } .fl .w-n{ width:70px; } .fl .w-st{ width:128px; }
   .fl tr.cx input:not(.st){ text-decoration:line-through; opacity:.6; }
   .fl .del{ width:36px; height:36px; border:none; border-radius:8px; background:#fdecef; color:var(--bad); cursor:pointer; }
   .ff{ display:grid; grid-template-columns:1fr 130px 90px; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); }
@@ -219,7 +223,7 @@
     <div class="card" id="flCard" style="display:none">
       <h2>&#128747; Flights</h2>
       <div class="fl-wrap"><table class="fl">
-        <thead><tr><th>Flight</th><th>To</th><th>Code</th><th>Gate</th><th>Departs</th><th>Mins</th><th>Fare $</th><th>Status</th><th>New time</th><th></th></tr></thead>
+        <thead><tr><th>Airline</th><th>Flight</th><th>To</th><th>Code</th><th>Gate</th><th>Departs</th><th>Mins</th><th>Fare $</th><th>Status</th><th>New time</th><th></th></tr></thead>
         <tbody id="flList"></tbody>
       </table></div>
       <div class="mem-btns">
@@ -227,7 +231,7 @@
         <button class="btn" type="button" id="btnSaveFl">Save flights</button>
         <span class="mem-note" id="flNote"></span>
       </div>
-      <div class="mem-foot">Flight numbers start with HM (Hawaimin) or TX (Teximac). Changes show on every departure board, the booking pages, boarding passes and the Window Seat within about 2 minutes. Removing a flight makes its old boarding passes stop working.</div>
+      <div class="mem-foot">Pick the airline, then type the flight number. Changes show on every departure board, the booking pages, boarding passes and the Window Seat within about 2 minutes. Removing a flight makes its old boarding passes stop working.</div>
     </div>
 
     <div class="card" id="paCard" style="display:none">
@@ -429,7 +433,8 @@
   function addFlRow(f){
     f = f || { no: '', to: '', code: '', gate: '', depart: '12:00', minutes: 90, fare: 100 };
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td class="w-no"><input class="no" placeholder="HM 5" maxlength="8"></td>'
+    tr.innerHTML = '<td class="w-al"><select class="al"><option value="HM">Hawaimin</option><option value="TX">Teximac</option></select></td>'
+      + '<td class="w-no"><div class="fno"><span class="pre"></span><input class="no" placeholder="5" maxlength="4" inputmode="numeric"></div></td>'
       + '<td><input class="to" placeholder="Destination" maxlength="30"></td>'
       + '<td class="w-code"><input class="code" placeholder="ABC" maxlength="3"></td>'
       + '<td class="w-gate"><input class="gate" placeholder="A1" maxlength="4"></td>'
@@ -440,7 +445,12 @@
       + '<td class="w-t"><input class="newt" type="time"></td>'
       + '<td><button class="del" type="button" title="Remove flight">&#10005;</button></td>';
     var q = function(c){ return tr.querySelector('.' + c); };
-    q('no').value = f.no; q('to').value = f.to; q('code').value = f.code; q('gate').value = f.gate; q('dep').value = f.depart;
+    var m = /^([A-Z]+)\s*(\d*)$/.exec(f.no || '');
+    q('al').value = m && m[1] === 'TX' ? 'TX' : 'HM'; q('no').value = m ? m[2] : '';
+    q('pre').textContent = q('al').value;
+    q('al').addEventListener('change', function(){ q('pre').textContent = q('al').value; });
+    q('no').addEventListener('input', function(){ q('no').value = q('no').value.replace(/\D/g, ''); });
+    q('to').value = f.to; q('code').value = f.code; q('gate').value = f.gate; q('dep').value = f.depart;
     q('min').value = f.minutes; q('fare').value = f.fare; q('st').value = f.status || 'scheduled'; q('newt').value = f.delayedTo || '';
     function sync(){ var st = q('st').value; q('newt').disabled = st !== 'delayed'; tr.classList.toggle('cx', st === 'cancelled');
       if (st === 'delayed' && !q('newt').value && q('dep').value){ var p = q('dep').value.split(':'), m = (+p[0]) * 60 + (+p[1]) + 30; q('newt').value = String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); } }
@@ -459,7 +469,7 @@
   document.getElementById('btnSaveFl').addEventListener('click', function(){
     var list = Array.prototype.map.call(document.querySelectorAll('#flList tr'), function(tr){
       var q = function(c){ return tr.querySelector('.' + c).value; };
-      return { no: q('no'), to: q('to'), code: q('code'), gate: q('gate'), depart: q('dep'), minutes: q('min'), fare: q('fare'), status: q('st'), delayedTo: q('newt') };
+      return { no: q('al') + ' ' + q('no'), to: q('to'), code: q('code'), gate: q('gate'), depart: q('dep'), minutes: q('min'), fare: q('fare'), status: q('st'), delayedTo: q('newt') };
     });
     save({ flights: list }, 'Flights saved \u2713').then(function(){
       document.querySelectorAll('#flList tr').forEach(function(tr){ tr.querySelector('.newt').disabled = tr.querySelector('.st').value !== 'delayed'; });
