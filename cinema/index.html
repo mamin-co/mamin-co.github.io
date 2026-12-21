@@ -17,9 +17,9 @@
   /* top bar (like M&M Air's) */
   .cn-nav{ position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:14px; padding:10px 20px; background:linear-gradient(90deg,var(--velvet-dark),var(--velvet));
     box-shadow:0 4px 16px rgba(74,7,17,.35); }
-  .cn-nav .home{ color:var(--cream); text-decoration:none; font-weight:800; font-size:.82rem; padding:8px 12px; border-radius:10px; background:rgba(255,255,255,.12); white-space:nowrap; }
-  .cn-nav .home:hover{ background:rgba(255,255,255,.24); }
   .cn-nav .brand{ color:var(--gold); text-decoration:none; font-family:Georgia,serif; font-weight:900; letter-spacing:.14em; font-size:1.05rem; white-space:nowrap; display:flex; align-items:center; gap:8px; }
+  .cn-nav .brand a{ color:inherit; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+  .cn-nav .brand a.parent:hover{ color:var(--gold); opacity:1; text-decoration:underline; }
   .cn-nav .brand .parent{ font-family:'Trebuchet MS',sans-serif; font-size:.62rem; letter-spacing:.2em; color:#f3d9b1; opacity:.8; text-transform:uppercase; font-weight:700; }
   .cn-nav .tabs{ display:flex; gap:6px; margin-left:auto; overflow-x:auto; scrollbar-width:none; }
   .cn-nav .tabs::-webkit-scrollbar{ display:none; }
@@ -28,7 +28,7 @@
   .cn-nav .who{ color:var(--cream); font-size:.88rem; font-weight:700; white-space:nowrap; }
   .cn-nav .who a{ display:inline-block; color:var(--velvet-dark); background:var(--gold); text-decoration:none; padding:9px 14px; border-radius:10px; font-weight:800; }
   .cn-nav .who .pill{ display:inline-block; background:rgba(255,255,255,.14); padding:8px 12px; border-radius:20px; }
-  @media (max-width:760px){ .cn-nav{ flex-wrap:wrap; padding:10px 14px; gap:10px; } .cn-nav .brand .parent{ display:none; } .cn-nav .tabs{ order:3; width:100%; margin-left:0; } .cn-nav .who{ margin-left:auto; } }
+  @media (max-width:760px){ .cn-nav{ flex-wrap:wrap; padding:10px 14px; gap:10px; } .cn-nav .tabs{ order:3; width:100%; margin-left:0; } .cn-nav .who{ margin-left:auto; } }
   html{ scroll-padding-top:120px; }
 
   .hero{ padding:0 0 6px; }
@@ -43,6 +43,8 @@
     background:radial-gradient(circle,#fff6c9 0 3.5px,transparent 4.5px) 0 50%/22px 10px repeat-x; filter:drop-shadow(0 0 4px #ffd76b); animation:chase 1.2s steps(2) infinite; }
   .marquee .bulbs{ top:10px; } .marquee .bulbs2{ bottom:10px; animation-delay:-.6s; }
   @keyframes chase{ 50%{ background-position:11px 50%; } }
+  .marquee a.kick{ display:inline-block; text-decoration:none; position:relative; z-index:1; }
+  .marquee a.kick:hover{ text-decoration:underline; }
   .marquee .kick{ font-size:.75rem; letter-spacing:.35em; color:var(--gold); font-weight:800; }
   .marquee h1{ margin:8px 0 6px; font-family:Georgia,'Times New Roman',serif; font-size:clamp(2.2rem,7vw,3.6rem); letter-spacing:.08em; color:var(--gold); text-shadow:0 3px 0 rgba(0,0,0,.25); }
   .marquee p{ margin:0; opacity:.9; }
@@ -168,8 +170,7 @@
 </head>
 <body>
 <nav class="cn-nav">
-  <a class="home" href="/" title="Back to Mamin home">&larr; Mamin</a>
-  <a class="brand" href="/cinema/"><span class="clap">&#127916;</span>M&amp;M CINEMA<span class="parent">by Mamin</span></a>
+  <span class="brand"><a href="/cinema/"><span class="clap">&#127916;</span>M&amp;M CINEMA</a><a class="parent" href="/" title="Go to the Mamin home page">by Mamin</a></span>
   <div class="tabs">
     <a class="tab" href="#now">Now Showing</a>
     <a class="tab" href="#mineBox" id="tabMine" style="display:none">My Tickets</a>
@@ -182,7 +183,7 @@
 <header class="hero">
   <div class="marquee">
     <div class="bulbs"></div><div class="bulbs2"></div>
-    <div class="kick">A MAMIN COMPANY</div>
+    <a class="kick" href="/" title="Go to the Mamin home page">A MAMIN COMPANY</a>
     <h1>M&amp;M CINEMA</h1>
     <p>Now showing in the living room. Grab a seat on the couch, or the floor.</p>
   </div>
