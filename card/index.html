@@ -23,7 +23,8 @@
 
   /* the card: credit-card shape (3.375 x 2.125 in) */
   .cards{ display:flex; flex-direction:column; align-items:center; gap:22px; }
-  .card{ position:relative; width:min(92vw,520px); aspect-ratio:3.375/2.125; border-radius:4.5%/7.2%; overflow:hidden; color:white; text-align:left;
+  /* real credit-card size and shape: 85.6 x 54 mm, corners 3.2 mm (works on older iPads too) */
+  .card{ --w:min(92vw,520px); position:relative; width:var(--w); height:calc(var(--w) * 0.6308); border-radius:calc(var(--w) * 0.0374); overflow:hidden; color:white; text-align:left;
     background:linear-gradient(135deg,var(--blue-dark),var(--blue) 55%,var(--pink)); box-shadow:0 18px 40px rgba(18,62,120,.28); }
   .card::after{ content:""; position:absolute; inset:0; background:radial-gradient(circle at 85% -20%, rgba(255,255,255,.35), transparent 55%); pointer-events:none; }
   .card .top{ position:absolute; left:6%; top:8%; display:flex; align-items:center; gap:3%; width:60%; }
@@ -36,7 +37,7 @@
   .tier{ color:#1A1A2E; }
   .tier.Blue{ background:#7fc8f8; } .tier.Silver{ background:linear-gradient(135deg,#eef1f5,#aab3bf); } .tier.Gold{ background:linear-gradient(135deg,#ffe58a,#d4a017); }
   .tier.Platinum{ background:linear-gradient(135deg,#f3f5f8,#8b96a8); }
-  .card .qr{ position:absolute; right:5.5%; top:50%; transform:translateY(-50%); width:31%; aspect-ratio:1; background:white; border-radius:8%; padding:2.5%; }
+  .card .qr{ position:absolute; right:5.5%; top:50%; transform:translateY(-50%); width:31%; height:49.1%; background:white; border-radius:8%; padding:2.5%; }
   .card .qr svg{ width:100%; height:100%; display:block; }
   .card.back{ background:linear-gradient(135deg,#0d2d58,var(--blue-dark)); }
   .card.back .stripe{ position:absolute; left:0; right:0; top:14%; height:17%; background:#0a1a33; }
@@ -63,7 +64,7 @@
     header, .sub, .miles, .btns, h1, #msg, #mamin-fx, #mamin-lights, #mamin-top, #mamin-flicker, #mamin-fw, .mamin-banner{ display:none !important; }
     main{ padding:0; }
     .cards{ gap:0.4in; align-items:flex-start; }
-    .card{ width:3.375in !important; height:2.125in; aspect-ratio:auto; box-shadow:none; outline:1px dashed #999; outline-offset:0.06in;
+    .card{ --w:3.370in; width:3.370in !important; height:2.125in !important; border-radius:0.125in !important; box-shadow:none; outline:1px dashed #999; outline-offset:0.06in;
       -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     .card .brand{ font-size:10px; } .card .name{ font-size:17px; } .card .meta{ font-size:7px; } .card.back .txt{ font-size:8px; }
     .card.back .sig{ font-size:10px; } .card.back .url{ font-size:6px; }
