@@ -32,7 +32,6 @@
   .tile .i{ font-size:2rem; line-height:1; }
   .tile b{ font-size:1.02rem; } .tile small{ display:block; opacity:.6; font-size:.78rem; margin-top:2px; }
   .tile.air{ border-bottom:5px solid var(--blue); } .tile.lounge{ border-bottom:5px solid var(--lounge); } .tile.card{ border-bottom:5px solid var(--pink); }
-  .tile.owner{ background:rgba(255,255,255,.82); border-bottom:5px solid #FFD54F; }
   h2{ font-size:.78rem; letter-spacing:2px; text-transform:uppercase; opacity:.85; margin:26px 4px 10px; }
   .miles{ margin-top:4px; font-weight:800; font-size:.9rem; color:#FFE58A; }
   .install{ margin-top:26px; background:rgba(0,0,0,.22); border-radius:18px; padding:16px 18px; font-size:.92rem; line-height:1.5; }
@@ -53,17 +52,6 @@
     <a class="tile" href="/login.html?next=%2Fapp%2F" id="tSign"><span class="i">&#128100;</span><span><b id="signTxt">Sign in</b><small id="signSub">One login for everything</small></span></a>
   </div>
 
-  <div id="ownerBox" style="display:none">
-    <h2>Owner tools</h2>
-    <div class="grid">
-      <a class="tile owner" href="/air/window/"><span class="i">&#129695;</span><span><b>Window Seat</b><small>Plane window view</small></span></a>
-      <a class="tile owner" href="/air/scan/"><span class="i">&#128247;</span><span><b>Gate Scanner</b><small>Boarding passes</small></span></a>
-      <a class="tile owner" href="/lounge/scan/"><span class="i">&#127915;</span><span><b>Lounge Scanner</b><small>Member cards</small></span></a>
-      <a class="tile owner" href="/lounge/slides/"><span class="i">&#128250;</span><span><b>Lounge Slides</b><small>For the projector</small></span></a>
-      <a class="tile owner" href="/admin/" id="tAdmin"><span class="i">&#9881;&#65039;</span><span><b>Admin</b><small>Switches &amp; settings</small></span></a>
-    </div>
-  </div>
-
   <div class="install" id="install" style="display:none"></div>
   <div class="foot"><a href="/">mamin.is-cool.dev</a></div>
 </div>
@@ -77,8 +65,6 @@
     document.getElementById('signSub').textContent = 'Signed in as ' + u.name;
     document.getElementById('tSign').href = '#';
     document.getElementById('tSign').onclick = function(e){ e.preventDefault(); if (confirm('Sign out of Mamin?')){ MaminAuth.logout(); location.reload(); } };
-    if (u.role === 'owner') document.getElementById('ownerBox').style.display = '';
-    if (u.name !== 'Mac M.') document.getElementById('tAdmin').style.display = 'none';
     fetch(MAMIN_API + '/card', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: u.name, token: MaminAuth.token() }) })
       .then(function(r){ return r.json(); }).then(function(res){
         if (res.ok) document.getElementById('miles').textContent = '\u2708\uFE0F ' + res.miles.toLocaleString() + ' miles \u00B7 ' + res.tier;
