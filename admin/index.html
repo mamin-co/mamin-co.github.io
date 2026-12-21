@@ -59,7 +59,8 @@
   .mem-foot{ font-size:.8rem; opacity:.6; padding:4px 0 18px; }
   @media (max-width:600px){ .mem-head{ display:none; } .mem{ grid-template-columns:1fr 1fr; } .mem select{ grid-column:1; } .mem .del{ justify-self:end; } }
   .fl-wrap{ overflow-x:auto; margin:0 -4px; }
-  table.fl{ width:100%; border-collapse:collapse; min-width:1050px; }
+  table.fl{ width:100%; border-collapse:collapse; min-width:1260px; }
+  .fl .w-why{ width:210px; }
   .fl td:nth-child(3){ min-width:150px; }
   .fl th{ font-size:.68rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; opacity:.5; text-align:left; padding:10px 4px 4px; }
   .fl td{ padding:5px 4px; border-top:1px solid var(--line); }
@@ -195,9 +196,14 @@
     <div class="card" id="flCard" style="display:none">
       <h2>Flights</h2>
       <div class="fl-wrap"><table class="fl">
-        <thead><tr><th>Airline</th><th>Flight</th><th>To</th><th>Code</th><th>Gate</th><th>Departs</th><th>Mins</th><th>Fare $</th><th>Status</th><th>New time</th><th></th></tr></thead>
+        <thead><tr><th>Airline</th><th>Flight</th><th>To</th><th>Code</th><th>Gate</th><th>Departs</th><th>Mins</th><th>Fare $</th><th>Status</th><th>New time</th><th>Why</th><th></th></tr></thead>
         <tbody id="flList"></tbody>
       </table></div>
+      <datalist id="flReasons">
+        <option value="due to bad weather"><option value="due to snow and ice"><option value="due to a thunderstorm"><option value="due to fog">
+        <option value="due to a mechanical problem"><option value="due to a crew shortage"><option value="because the pilot is sick">
+        <option value="due to air traffic control"><option value="due to a late incoming plane"><option value="because the plane needs cleaning">
+      </datalist>
       <div class="mem-btns">
         <button class="btn ghost" type="button" id="btnAddFl">+ Add flight</button>
         <button class="btn" type="button" id="btnSaveFl">Save flights</button>
@@ -582,6 +588,7 @@
       + '<td class="w-n"><input class="fare" type="number" min="0"></td>'
       + '<td class="w-st"><select class="st"><option value="scheduled">Scheduled</option><option value="delayed">Delayed</option><option value="cancelled">Cancelled</option></select></td>'
       + '<td class="w-t"><input class="newt" type="time"></td>'
+      + '<td class="w-why"><input class="why" list="flReasons" maxlength="80" placeholder="Pick or type a reason"></td>'
       + '<td><button class="del" type="button" title="Remove flight">&#10005;</button></td>';
     var q = function(c){ return tr.querySelector('.' + c); };
     var m = /^([A-Z]+)\s*(\d*)$/.exec(f.no || '');
@@ -590,8 +597,8 @@
     q('al').addEventListener('change', function(){ q('pre').textContent = q('al').value; });
     q('no').addEventListener('input', function(){ q('no').value = q('no').value.replace(/\D/g, ''); });
     q('to').value = f.to; q('code').value = f.code; q('gate').value = f.gate; q('dep').value = f.depart;
-    q('min').value = f.minutes; q('fare').value = f.fare; q('st').value = f.status || 'scheduled'; q('newt').value = f.delayedTo || '';
-    function sync(){ var st = q('st').value; q('newt').disabled = st !== 'delayed'; tr.classList.toggle('cx', st === 'cancelled');
+    q('min').value = f.minutes; q('fare').value = f.fare; q('st').value = f.status || 'scheduled'; q('newt').value = f.delayedTo || ''; q('why').value = f.reason || '';
+    function sync(){ var st = q('st').value; q('newt').disabled = st !== 'delayed'; q('why').disabled = st === 'scheduled'; tr.classList.toggle('cx', st === 'cancelled');
       if (st === 'delayed' && !q('newt').value && q('dep').value){ var p = q('dep').value.split(':'), m = (+p[0]) * 60 + (+p[1]) + 30; q('newt').value = String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); } }
     sync();
     tr.querySelectorAll('input, select').forEach(function(x){ x.addEventListener('input', flMark); x.addEventListener('change', function(){ sync(); flMark(); }); });
@@ -608,10 +615,10 @@
   document.getElementById('btnSaveFl').addEventListener('click', function(){
     var list = Array.prototype.map.call(document.querySelectorAll('#flList tr'), function(tr){
       var q = function(c){ return tr.querySelector('.' + c).value; };
-      return { no: q('al') + ' ' + q('no'), to: q('to'), code: q('code'), gate: q('gate'), depart: q('dep'), minutes: q('min'), fare: q('fare'), status: q('st'), delayedTo: q('newt') };
+      return { no: q('al') + ' ' + q('no'), to: q('to'), code: q('code'), gate: q('gate'), depart: q('dep'), minutes: q('min'), fare: q('fare'), status: q('st'), delayedTo: q('newt'), reason: q('why') };
     });
     save({ flights: list }, 'Flights saved \u2713').then(function(){
-      document.querySelectorAll('#flList tr').forEach(function(tr){ tr.querySelector('.newt').disabled = tr.querySelector('.st').value !== 'delayed'; });
+      document.querySelectorAll('#flList tr').forEach(function(tr){ tr.querySelector('.newt').disabled = tr.querySelector('.st').value !== 'delayed'; tr.querySelector('.why').disabled = tr.querySelector('.st').value === 'scheduled'; });
       var n = document.getElementById('flNote');
       if (flDirty && document.getElementById('status').textContent.indexOf('saved') < 0){ n.textContent = document.getElementById('status').textContent; n.className = 'mem-note'; }
     });
