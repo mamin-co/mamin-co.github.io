@@ -14,12 +14,27 @@
   :root{ --velvet:#7a0e1c; --velvet-dark:#4a0711; --red:#b3182f; --gold:#f5c451; --gold-dark:#c99a2e; --cream:#fff8ea; --ink:#2a1015; }
   *{ box-sizing:border-box; }
   body{ margin:0; min-height:100vh; font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif; color:var(--ink); background:var(--cream); }
-  header{ background:var(--velvet-dark); color:var(--cream); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 20px; }
-  header a{ color:var(--cream); text-decoration:none; font-weight:800; letter-spacing:.12em; font-size:.85rem; }
-  header .who{ font-size:.85rem; opacity:.9; letter-spacing:0; font-weight:600; }
-  header .who a{ letter-spacing:0; color:var(--gold); }
+  /* top bar (like M&M Air's) */
+  .cn-nav{ position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:14px; padding:10px 20px; background:linear-gradient(90deg,var(--velvet-dark),var(--velvet));
+    box-shadow:0 4px 16px rgba(74,7,17,.35); }
+  .cn-nav .brand{ color:var(--gold); text-decoration:none; font-family:Georgia,serif; font-weight:900; letter-spacing:.14em; font-size:1.05rem; white-space:nowrap; display:flex; align-items:center; gap:8px; }
+  .cn-nav .brand .parent{ font-family:'Trebuchet MS',sans-serif; font-size:.62rem; letter-spacing:.2em; color:#f3d9b1; opacity:.8; text-transform:uppercase; font-weight:700; }
+  .cn-nav .tabs{ display:flex; gap:6px; margin-left:auto; overflow-x:auto; scrollbar-width:none; }
+  .cn-nav .tabs::-webkit-scrollbar{ display:none; }
+  .cn-nav .tab{ color:var(--cream); text-decoration:none; font-weight:800; font-size:.88rem; padding:9px 14px; border-radius:10px; background:rgba(255,255,255,.1); white-space:nowrap; transition:background .15s; }
+  .cn-nav .tab:hover{ background:rgba(255,255,255,.22); }
+  .cn-nav .who{ color:var(--cream); font-size:.88rem; font-weight:700; white-space:nowrap; }
+  .cn-nav .who a{ display:inline-block; color:var(--velvet-dark); background:var(--gold); text-decoration:none; padding:9px 14px; border-radius:10px; font-weight:800; }
+  .cn-nav .who .pill{ display:inline-block; background:rgba(255,255,255,.14); padding:8px 12px; border-radius:20px; }
+  @media (max-width:760px){ .cn-nav{ flex-wrap:wrap; padding:10px 14px; } .cn-nav .tabs{ order:3; width:100%; margin-left:0; } .cn-nav .who{ margin-left:auto; } }
+  html{ scroll-padding-top:120px; }
 
-  /* the marquee */
+  .hero{ padding:0 0 6px; }
+  .stats{ width:min(92vw,820px); margin:14px auto 0; display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .stats div{ background:white; border-radius:14px; padding:12px 8px; text-align:center; box-shadow:0 4px 14px rgba(74,7,17,.07); }
+  .stats b{ display:block; font-family:Georgia,serif; font-size:1.5rem; color:var(--velvet); }
+  .stats span{ font-size:.7rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; opacity:.6; }
+  @media (max-width:520px){ .stats{ grid-template-columns:repeat(2,1fr); } }
   .marquee{ position:relative; margin:26px auto 0; width:min(92vw,820px); padding:30px 24px 26px; border-radius:22px; text-align:center;
     background:linear-gradient(180deg,var(--red),var(--velvet) 70%,var(--velvet-dark)); color:var(--cream); box-shadow:0 18px 40px rgba(74,7,17,.35); overflow:hidden; }
   .marquee .bulbs, .marquee .bulbs2{ position:absolute; left:14px; right:14px; height:10px; pointer-events:none;
@@ -31,9 +46,35 @@
   .marquee p{ margin:0; opacity:.9; }
 
   main{ width:min(92vw,820px); margin:0 auto; padding:10px 0 60px; }
-  h2{ font-family:Georgia,serif; color:var(--velvet); margin:34px 0 12px; font-size:1.5rem; }
+  h2{ font-family:Georgia,serif; color:var(--velvet); margin:40px 0 14px; font-size:1.55rem; display:flex; align-items:center; gap:10px; }
+  h2 span{ display:inline-flex; width:40px; height:40px; align-items:center; justify-content:center; border-radius:12px; background:linear-gradient(180deg,var(--red),var(--velvet)); font-size:1.15rem; }
+
+  /* tonight's feature */
+  .feature{ position:relative; margin-top:28px; border-radius:22px; overflow:hidden; color:var(--cream); background:var(--velvet-dark); box-shadow:0 18px 40px rgba(74,7,17,.3); }
+  .feature .bg{ position:absolute; inset:-20px; background-size:cover; background-position:center; filter:blur(22px) brightness(.45) saturate(1.3); }
+  .feature .in{ position:relative; display:flex; gap:22px; padding:22px; align-items:center; background:linear-gradient(90deg,rgba(42,16,21,.85),rgba(42,16,21,.45)); }
+  .feature .poster{ width:150px; height:220px; font-size:4rem; flex:0 0 auto; box-shadow:0 12px 30px rgba(0,0,0,.45); }
+  .feature .lab{ font-size:.72rem; font-weight:800; letter-spacing:.3em; color:var(--gold); }
+  .feature h3{ font-family:Georgia,serif; font-size:clamp(1.6rem,4.5vw,2.4rem); margin:6px 0 8px; line-height:1.1; }
+  .feature .m{ opacity:.9; } .feature .rated{ border-color:var(--cream); }
+  .feature .time{ font-size:1.8rem; font-weight:900; color:var(--gold); margin:10px 0 4px; }
+  .feature .btn{ margin-top:12px; }
+  @media (max-width:560px){ .feature .in{ flex-direction:column; text-align:center; } .feature .poster{ width:120px; height:176px; } .feature .dots{ justify-content:center; } }
+
+  /* movie cards */
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:14px; }
+  @media (max-width:420px){ .grid{ grid-template-columns:1fr; } }
   .day{ font-weight:800; letter-spacing:.15em; font-size:.75rem; text-transform:uppercase; color:var(--gold-dark); margin:18px 0 8px; }
-  .show{ display:flex; gap:16px; align-items:center; background:white; border-radius:16px; padding:14px; box-shadow:0 6px 18px rgba(74,7,17,.08); margin-bottom:12px; }
+  .show{ display:flex; gap:16px; align-items:center; background:white; border-radius:18px; padding:14px; box-shadow:0 6px 18px rgba(74,7,17,.08); border-top:5px solid var(--red); transition:transform .15s; }
+  .show:hover{ transform:translateY(-3px); }
+  .show{ align-items:flex-start; } .show .poster{ width:96px; height:140px; }
+  @media (max-width:420px){ .show .poster{ width:78px; height:114px; } }
+  .show .act{ margin-top:10px; } .show .act .btn{ padding:10px 16px; }
+  .dots{ display:flex; gap:4px; margin-top:6px; align-items:center; }
+  .dots i{ width:16px; height:12px; border-radius:4px 4px 3px 3px; background:#c9906a; box-shadow:inset 0 -2px 0 rgba(0,0,0,.18); }
+  .dots i.t{ background:#d7cdc8; box-shadow:none; }
+  .dots small{ font-size:.75rem; font-weight:700; color:#2f7d3a; margin-left:4px; }
+  .feature .dots small{ color:#cfeedd; }
   .poster{ flex:0 0 auto; width:70px; height:100px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:white; font-family:Georgia,serif; font-size:2.2rem; font-weight:900;
     box-shadow:inset 0 0 0 3px rgba(255,255,255,.25); text-shadow:0 2px 6px rgba(0,0,0,.3); position:relative; overflow:hidden; }
   .poster::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:12px; background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 6px,transparent 6px 10px); }
@@ -106,48 +147,90 @@
 
   .mine-list .row{ display:flex; justify-content:space-between; align-items:center; gap:12px; background:white; border-radius:14px; padding:12px 14px; margin-bottom:10px; }
   .mine-list .row b{ display:block; } .mine-list .row span{ font-size:.85rem; opacity:.7; }
-  footer{ text-align:center; padding:26px; font-size:.8rem; opacity:.6; }
-  footer a{ color:inherit; }
+  .steps{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .step{ background:white; border-radius:18px; padding:18px; box-shadow:0 6px 18px rgba(74,7,17,.07); }
+  .step b{ display:inline-flex; width:34px; height:34px; border-radius:50%; align-items:center; justify-content:center; background:var(--gold); color:var(--velvet-dark); font-weight:900; }
+  .step h3{ margin:10px 0 4px; color:var(--velvet); } .step p{ margin:0; font-size:.92rem; opacity:.8; line-height:1.5; }
+  .rules{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; }
+  .rules li{ background:white; border-radius:14px; padding:14px 16px; font-weight:600; box-shadow:0 4px 12px rgba(74,7,17,.06); border-left:5px solid var(--gold); }
+  footer{ margin-top:50px; text-align:center; padding:28px 20px; font-size:.85rem; color:#f3e6d2; background:linear-gradient(90deg,var(--velvet-dark),var(--velvet)); }
+  footer a{ color:var(--gold); font-weight:700; }
+  footer .f-brand{ font-family:Georgia,serif; font-weight:900; letter-spacing:.14em; color:var(--gold); margin-bottom:6px; font-size:1.05rem; }
+  footer small{ opacity:.75; }
   @media print{
-    header, .marquee, main > *:not(.print-here), footer, .ov .x, .tk-btns, .ov .sub, #mamin-fx, #mamin-lights, #mamin-top, .mamin-banner{ display:none !important; }
+    .cn-nav, .hero, main > *:not(.print-here), footer, .ov .x, .tk-btns, .ov .sub, #mamin-fx, #mamin-lights, #mamin-top, .mamin-banner{ display:none !important; }
     .ov{ position:static; display:block !important; background:none; padding:0; } .sheet{ box-shadow:none; background:white; }
     body > *:not(.ov){ display:none !important; } .ticket{ box-shadow:none; border:1px solid #ccc; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
 </style>
 </head>
 <body>
-<header>
-  <a href="/">&larr; MAMIN</a>
+<nav class="cn-nav">
+  <a class="brand" href="/cinema/"><span class="clap">&#127916;</span>M&amp;M CINEMA<span class="parent">by Mamin</span></a>
+  <div class="tabs">
+    <a class="tab" href="#now">Now Showing</a>
+    <a class="tab" href="#mineBox" id="tabMine" style="display:none">My Tickets</a>
+    <a class="tab" href="#how">How It Works</a>
+    <a class="tab" href="#rules">House Rules</a>
+  </div>
   <span class="who" id="who"></span>
+</nav>
+
+<header class="hero">
+  <div class="marquee">
+    <div class="bulbs"></div><div class="bulbs2"></div>
+    <div class="kick">A MAMIN COMPANY</div>
+    <h1>M&amp;M CINEMA</h1>
+    <p>Now showing in the living room. Grab a seat on the couch, or the floor.</p>
+  </div>
+  <div class="stats">
+    <div><b>4</b><span>Couch seats</span></div>
+    <div><b>&infin;</b><span>Floor space</span></div>
+    <div><b>1</b><span>Big TV</span></div>
+    <div><b>$0</b><span>Real money</span></div>
+  </div>
 </header>
 
-<div class="marquee">
-  <div class="bulbs"></div><div class="bulbs2"></div>
-  <div class="kick">A MAMIN COMPANY</div>
-  <h1>M&amp;M CINEMA</h1>
-  <p>Now showing in the living room. Grab a seat on the couch, or the floor.</p>
-</div>
-
 <main>
+  <div id="feature"></div>
+
   <div id="mineBox" style="display:none">
-    <h2>&#127915; My tickets</h2>
+    <h2><span>&#127915;</span>My tickets</h2>
     <div class="mine-list" id="mine"></div>
   </div>
-  <h2>&#127871; Now showing</h2>
+
+  <h2 id="now"><span>&#127871;</span>Now showing</h2>
   <div id="shows"><div class="empty">Loading&hellip;</div></div>
+
+  <h2 id="how"><span>&#127903;&#65039;</span>How it works</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Pick a movie</h3><p>Find something good in Now Showing and tap <em>Get tickets</em>. You need to be signed in to Mamin.</p></div>
+    <div class="step"><b>2</b><h3>Choose your spot</h3><p>Grab one of the 4 couch seats, or sit on the floor right in front of the TV. Floor seats are usually cheaper.</p></div>
+    <div class="step"><b>3</b><h3>Show your ticket</h3><p>Your ticket has a QR code. Get it scanned at the door, then find your seat. Enjoy the show!</p></div>
+  </div>
+
+  <h2 id="rules"><span>&#128220;</span>House rules</h2>
+  <ul class="rules">
+    <li>&#129323; No talking once the movie starts. Whispering is OK.</li>
+    <li>&#128245; Phones on silent and face down.</li>
+    <li>&#127871; Crumbs go in the bowl, not the couch.</li>
+    <li>&#129510; Feet off the couch cushions, please.</li>
+    <li>&#128716; Floor people: blankets and pillows are welcome.</li>
+    <li>&#128250; Whoever has the remote is in charge of the volume.</li>
+  </ul>
 </main>
 
 <!-- seat picker / ticket -->
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 
-<footer>&copy; <span class="mamin-year">2026</span> M&amp;M Cinema &mdash; Part of <a href="/">Mamin</a> &middot; Sister sites: <a href="/air/">M&amp;M Air</a> &middot; <a href="/lounge/">M&amp;M Lounge</a><br>Tickets cost pretend dollars; nothing is ever charged.</footer>
+<footer><div class="f-brand">&#127916; M&amp;M CINEMA</div>&copy; <span class="mamin-year">2026</span> M&amp;M Cinema &mdash; Part of <a href="/">Mamin</a> &middot; Sister sites: <a href="/air/">M&amp;M Air</a> &middot; <a href="/lounge/">M&amp;M Lounge</a><br><small>Tickets cost pretend dollars. Nothing is ever charged.</small></footer>
 
 <script>
 (function(){
   var API = MAMIN_API + '/cinema', u = MaminAuth.user(), SHOWS = [], SEATS = ['Couch 1', 'Couch 2', 'Couch 3', 'Couch 4'];
   var e = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
   var who = document.getElementById('who');
-  who.innerHTML = u ? 'Hi, ' + e(MaminAuth.firstName(u)) + '!' : '<a href="/login.html?next=%2Fcinema%2F">Sign in</a> to get tickets';
+  who.innerHTML = u ? '<span class="pill">&#128100; ' + e(MaminAuth.firstName(u)) + '</span>' : '<a href="/login.html?next=%2Fcinema%2F">Sign in</a>';
 
   function t12(t){ var p = t.split(':'), h = +p[0]; return ((h + 11) % 12 + 1) + ':' + p[1] + ' ' + (h < 12 ? 'AM' : 'PM'); }
   function dayName(d){
@@ -159,7 +242,7 @@
   function money(n){ return '$' + (Math.round(n * 100) % 100 ? n.toFixed(2) : n); }
   function floorP(s){ return s.floorPrice == null ? s.price : s.floorPrice; }
   function prices(s){ return floorP(s) === s.price ? money(s.price) : 'Couch ' + money(s.price) + ' &middot; Floor ' + money(floorP(s)); }
-  function len(m){ return Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; }
+  function len(m){ return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + (m % 60 ? (m % 60) + 'm' : ''); }
   function poster(title, s){
     var h = 0; for (var i = 0; i < title.length; i++) h = (h * 31 + title.charCodeAt(i)) % 360;
     var bg = 'background:linear-gradient(160deg,hsl(' + h + ',70%,48%),hsl(' + ((h + 50) % 360) + ',70%,30%))', letter = e(title.trim()[0] || '?').toUpperCase();
@@ -180,26 +263,40 @@
       .catch(function(){ document.getElementById('shows').innerHTML = '<div class="empty">Couldn\u2019t reach M&amp;M Cinema. Check your internet.</div>'; });
     if (u) loadMine();
   }
+  function dots(s){
+    var h = '<div class="dots">';
+    SEATS.forEach(function(x){ h += '<i class="' + (s.taken.indexOf(x) >= 0 ? 't' : '') + '" title="' + x + '"></i>'; });
+    var free = SEATS.length - s.taken.length;
+    return h + '<small>' + (free ? free + ' couch seat' + (free > 1 ? 's' : '') + ' left' : 'Couch full &middot; floor open') + (s.floor ? ' &middot; ' + s.floor + ' on the floor' : '') + '</small></div>';
+  }
+  function button(s){
+    return s.closed ? '<button class="btn" disabled>Started</button>'
+      : u ? '<button class="btn gold" data-id="' + s.id + '">Get tickets</button>'
+      : '<a class="btn ghost" href="/login.html?next=%2Fcinema%2F">Sign in for tickets</a>';
+  }
   function draw(){
-    var box = document.getElementById('shows');
+    var box = document.getElementById('shows'), feat = document.getElementById('feature');
+    feat.innerHTML = '';
     if (MaminSettings.get().cinemaClosed){ box.innerHTML = '<div class="empty">&#128274; M&amp;M Cinema is closed right now. Check back soon!</div>'; return; }
     if (!SHOWS.length){ box.innerHTML = '<div class="empty">&#127916; No movies scheduled yet. Check back soon!</div>'; return; }
+    // the next movie that hasn't started gets the big spotlight
+    var next = SHOWS.find(function(s){ return !s.closed; });
+    if (next){
+      var src = next.coverUrl || (next.cover ? API + '/poster/' + next.id + '?v=' + next.cover : '');
+      feat.innerHTML = '<div class="feature">' + (src ? '<div class="bg" style="background-image:url(\'' + e(src) + '\')"></div>' : '')
+        + '<div class="in">' + poster(next.title, next) + '<div><div class="lab">' + (dayName(next.date).indexOf('Tonight') === 0 ? 'TONIGHT&rsquo;S FEATURE' : 'NEXT UP') + '</div>'
+        + '<h3>' + e(next.title) + '</h3><div class="m"><span class="rated">' + e(next.rated) + '</span>' + len(next.minutes) + ' &middot; ' + prices(next) + '</div>'
+        + '<div class="time">' + dayName(next.date).replace(/ \u00B7 .*/, '') + ' &middot; ' + t12(next.time) + '</div>' + dots(next) + button(next) + '</div></div></div>';
+    }
     var h = '', lastDay = '';
     SHOWS.forEach(function(s){
-      if (s.date !== lastDay){ h += '<div class="day">' + dayName(s.date) + '</div>'; lastDay = s.date; }
-      var free = SEATS.length - s.taken.length;
+      if (s.date !== lastDay){ h += (lastDay ? '</div>' : '') + '<div class="day">' + dayName(s.date) + '</div><div class="grid">'; lastDay = s.date; }
       h += '<div class="show">' + poster(s.title, s) + '<div class="info"><div class="t">' + e(s.title) + '</div>'
         + '<div class="m"><span class="rated">' + e(s.rated) + '</span>' + len(s.minutes) + ' &middot; ' + prices(s) + '</div>'
-        + '<div class="time">' + t12(s.time) + '</div>'
-        + (s.closed ? '' : '<div class="seatsleft">' + (free ? free + ' couch seat' + (free > 1 ? 's' : '') + ' left' : 'Couch full &middot; floor open') + (s.floor ? ' &middot; ' + s.floor + ' on the floor' : '') + '</div>')
-        + '</div>'
-        + (s.closed ? '<button class="btn" disabled>Started</button>'
-           : u ? '<button class="btn gold" data-id="' + s.id + '">Get tickets</button>'
-           : '<a class="btn ghost" href="/login.html?next=%2Fcinema%2F">Sign in</a>')
-        + '</div>';
+        + '<div class="time">' + t12(s.time) + '</div>' + (s.closed ? '' : dots(s)) + '<div class="act">' + button(s) + '</div></div></div>';
     });
-    box.innerHTML = h;
-    box.querySelectorAll('[data-id]').forEach(function(b){ b.onclick = function(){ pick(b.dataset.id); }; });
+    box.innerHTML = h + '</div>';
+    document.querySelectorAll('[data-id]').forEach(function(b){ b.onclick = function(){ pick(b.dataset.id); }; });
   }
 
   // ---------- seat picker ----------
@@ -275,6 +372,7 @@
       MINE = res.tickets.filter(function(t){ return t.date >= today; });
       var box = document.getElementById('mine');
       document.getElementById('mineBox').style.display = MINE.length ? '' : 'none';
+      document.getElementById('tabMine').style.display = MINE.length ? '' : 'none';
       box.innerHTML = MINE.map(function(t, i){
         return '<div class="row"><div><b>' + e(t.title) + '</b><span>' + dayName(t.date) + ' at ' + t12(t.time) + ' &middot; ' + e(t.seat) + (t.used ? ' &middot; &#9989; used' : '') + '</span></div>'
           + '<button class="btn gold" data-i="' + i + '">Show ticket</button></div>';
