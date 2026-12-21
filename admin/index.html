@@ -73,7 +73,15 @@
   .fl tr.cx .fno{ opacity:.6; } .fl .w-code{ width:64px; } .fl .w-gate{ width:60px; } .fl .w-t{ width:112px; } .fl .w-n{ width:70px; } .fl .w-st{ width:128px; }
   .fl tr.cx input:not(.st){ text-decoration:line-through; opacity:.6; }
   .fl .del{ width:36px; height:36px; border:none; border-radius:8px; background:#fdecef; color:var(--bad); cursor:pointer; }
-  table.cn{ min-width:760px; } .fl.cn td:first-child{ min-width:200px; }
+  table.cn{ min-width:1000px; table-layout:fixed; }
+  .fl.cn th:nth-child(1){ width:124px; } .fl.cn th:nth-child(3){ width:92px; } .fl.cn th:nth-child(4){ width:76px; } .fl.cn th:nth-child(5){ width:150px; }
+  .fl.cn th:nth-child(6){ width:124px; } .fl.cn th:nth-child(7), .fl.cn th:nth-child(8){ width:80px; } .fl.cn th:nth-child(9){ width:46px; }
+  .fl .w-cover{ width:120px; white-space:nowrap; }
+  .cv{ width:40px; height:56px; border-radius:6px; background:#eef0f4; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; margin-right:6px; }
+  .cv img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .cvnone{ font-size:.55rem; font-weight:800; opacity:.45; text-align:center; line-height:1.1; }
+  .cvbtn, .cvx{ display:inline-block; vertical-align:middle; font:inherit; font-size:.72rem; font-weight:800; cursor:pointer; border-radius:7px; padding:4px 7px; }
+  .cvbtn{ background:#eaf1fb; color:#123E78; } .cvx{ border:none; background:none; color:#c53030; padding:4px 2px; display:block; margin-top:2px; } 
   .fl .booked td{ border-top:none; padding:0 4px 10px; font-size:.82rem; opacity:.75; }
   .ff{ display:grid; grid-template-columns:1fr 130px 90px; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); }
   #ffList .ff:first-child{ border-top:none; }
@@ -239,7 +247,7 @@
     <div class="card" id="cnCard" style="display:none">
       <h2>Showings</h2>
       <div class="fl-wrap"><table class="fl cn">
-        <thead><tr><th>Movie</th><th>Rated</th><th>Mins</th><th>Date</th><th>Starts</th><th>Couch $</th><th>Floor $</th><th></th></tr></thead>
+        <thead><tr><th>Cover</th><th>Movie</th><th>Rated</th><th>Mins</th><th>Date</th><th>Starts</th><th>Couch $</th><th>Floor $</th><th></th></tr></thead>
         <tbody id="cnList"></tbody>
       </table></div>
       <div class="mem-btns">
@@ -477,7 +485,9 @@
     var today = new Date(), iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
     sh = sh || { title: '', rated: 'G', minutes: 100, date: iso, time: '19:00', price: 8, floorPrice: 5 };
     var tr = document.createElement('tr'); tr.className = 'cn-row'; tr.dataset.id = sh.id || '';
-    tr.innerHTML = '<td><input class="title" placeholder="Movie title" maxlength="60"></td>'
+    tr.innerHTML = '<td class="w-cover"><div class="cv"><img class="cvimg" alt=""><span class="cvnone">No<br>cover</span></div>'
+      + '<label class="cvbtn">Upload<input type="file" accept="image/*" class="cvfile" hidden></label><button type="button" class="cvx">Remove</button></td>'
+      + '<td><input class="title" placeholder="Movie title" maxlength="60"></td>'
       + '<td class="w-n"><select class="rated"><option>G</option><option>PG</option><option>PG-13</option><option>NR</option></select></td>'
       + '<td class="w-n"><input class="min" type="number" min="10" max="400"></td>'
       + '<td class="w-t"><input class="date" type="date"></td>'
@@ -487,12 +497,24 @@
       + '<td><button class="del" type="button" title="Remove showing">&#10005;</button></td>';
     var q = function(c){ return tr.querySelector('.' + c); };
     q('title').value = sh.title; q('rated').value = sh.rated; q('min').value = sh.minutes; q('date').value = sh.date; q('time').value = sh.time; q('price').value = sh.price; q('fprice').value = sh.floorPrice == null ? sh.price : sh.floorPrice;
-    tr.querySelectorAll('input, select').forEach(function(x){ x.addEventListener('input', cnMark); x.addEventListener('change', cnMark); });
+    tr.querySelectorAll('input:not(.cvfile), select').forEach(function(x){ x.addEventListener('input', cnMark); x.addEventListener('change', cnMark); });
+    // cover picture
+    function showCover(src){ var im = q('cvimg'); if (src){ im.src = src; im.style.display = ''; q('cvnone').style.display = 'none'; q('cvx').style.display = ''; } else { im.removeAttribute('src'); im.style.display = 'none'; q('cvnone').style.display = ''; q('cvx').style.display = 'none'; } }
+    showCover(sh.cover && sh.id ? API + '/cinema/poster/' + sh.id + '?v=' + sh.cover : '');
+    q('cvfile').addEventListener('change', function(){
+      var f = this.files && this.files[0]; if (!f) return;
+      shrinkImage(f, function(data){
+        if (!data){ alert('That picture didn\u2019t work. Try a JPG or PNG.'); return; }
+        tr._coverData = data; tr._coverRemove = false; showCover(data); cnMark();
+      });
+      this.value = '';
+    });
+    q('cvx').onclick = function(){ tr._coverData = null; tr._coverRemove = true; showCover(''); cnMark(); };
     var list = document.getElementById('cnList'); list.appendChild(tr);
     var sub = null;
     if (sh.seats && sh.seats.length){
       sub = document.createElement('tr'); sub.className = 'booked';
-      sub.innerHTML = '<td colspan="8"></td>';
+      sub.innerHTML = '<td colspan="9"></td>';
       sub.firstChild.textContent = '\uD83C\uDFAB ' + sh.seats.map(function(x){ return x.seat + ': ' + x.name + (x.used ? ' \u2705' : ''); }).join(' \u00B7 ');
       list.appendChild(sub);
     }
@@ -503,12 +525,24 @@
     };
     return tr;
   }
+  // Shrink a picture to poster size (max 480 x 720) before uploading
+  function shrinkImage(file, done){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var k = Math.min(1, 480 / img.width, 720 / img.height), w = Math.round(img.width * k), h = Math.round(img.height * k);
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url); done(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); done(null); };
+    img.src = url;
+  }
   function cnMark(){ cnDirty = true; var n = document.getElementById('cnNote'); n.textContent = 'Not saved yet'; n.className = 'mem-note dirty'; }
   document.getElementById('btnAddCn').addEventListener('click', function(){ addCnRow().querySelector('.title').focus(); cnMark(); });
   document.getElementById('btnSaveCn').addEventListener('click', function(){
     var list = Array.prototype.map.call(document.querySelectorAll('#cnList tr.cn-row'), function(tr){
       var q = function(c){ return tr.querySelector('.' + c).value; };
-      return { id: tr.dataset.id || undefined, title: q('title'), rated: q('rated'), minutes: q('min'), date: q('date'), time: q('time'), price: q('price'), floorPrice: q('fprice') };
+      return { id: tr.dataset.id || undefined, coverData: tr._coverData || undefined, coverRemove: tr._coverRemove || undefined, title: q('title'), rated: q('rated'), minutes: q('min'), date: q('date'), time: q('time'), price: q('price'), floorPrice: q('fprice') };
     });
     save({ cinema: list }, 'Showings saved \u2713').then(function(){
       var n = document.getElementById('cnNote');
