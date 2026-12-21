@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" class="mamin-nobg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Ticket &mdash; M&amp;M Cinema</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<script src="/mamin-auth.js"></script>
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; min-height:100%; }
+  body{ font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif; color:white; min-height:100vh; display:flex; align-items:center; justify-content:center; text-align:center;
+    background:#2a1015; padding:24px; transition:background .3s; }
+  body.ok{ background:linear-gradient(160deg,#1f8a4c,#0f5a30); }
+  body.info{ background:linear-gradient(160deg,#7a0e1c,#4a0711); }
+  body.warn{ background:linear-gradient(160deg,#d9822b,#8a4a0d); }
+  body.bad{ background:linear-gradient(160deg,#c62828,#7f1414); }
+  .kick{ font-size:clamp(12px,2vh,16px); letter-spacing:.4em; font-weight:800; color:#f5c451; }
+  .icon{ font-size:clamp(60px,14vh,120px); line-height:1; margin-top:1vh; }
+  .tick{ display:inline-flex; align-items:center; justify-content:center; width:1.15em; height:1.15em; border-radius:50%; background:white; color:#1f8a4c; font-size:.8em; font-weight:900; }
+  h1{ margin:2vh 0 0; font-size:clamp(28px,7vh,64px); letter-spacing:.05em; }
+  .movie{ font-family:Georgia,serif; font-size:clamp(22px,4.6vh,42px); font-weight:900; margin-top:1.6vh; }
+  .tags{ margin-top:2.2vh; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .tags span{ padding:.45em 1em; border-radius:30px; background:rgba(255,255,255,.2); font-weight:800; letter-spacing:.06em; font-size:clamp(13px,2.3vh,20px); }
+  .note{ margin-top:2.6vh; opacity:.88; font-size:clamp(14px,2.3vh,20px); }
+  .links{ margin-top:4vh; } .links a{ color:white; font-weight:700; }
+</style>
+</head>
+<body>
+<div id="out"><div class="kick">M&amp;M CINEMA</div><div class="icon">&#8987;</div><h1>Checking&hellip;</h1></div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search), t = q.get('t') || '', kiosk = q.get('kiosk') === '1', admit = kiosk && q.get('admit') === '1';
+  var out = document.getElementById('out');
+  var links = kiosk ? '' : '<div class="links"><a href="/cinema/">M&amp;M Cinema</a> &middot; <a href="/">Mamin</a></div>';
+  function e(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function t12(x){ var p = x.split(':'), h = +p[0]; return ((h + 11) % 12 + 1) + ':' + p[1] + ' ' + (h < 12 ? 'AM' : 'PM'); }
+  function day(d){ return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+  function show(cls, icon, title, r, note){
+    document.body.className = cls;
+    out.innerHTML = '<div class="kick">M&amp;M CINEMA</div><div class="icon">' + icon + '</div><h1>' + title + '</h1>'
+      + (r && r.title ? '<div class="movie">' + e(r.title) + '</div><div class="tags"><span>' + e(r.name) + '</span><span>' + e(r.seat) + '</span><span>' + day(r.date) + ' &middot; ' + t12(r.time) + '</span></div>' : '')
+      + (note ? '<div class="note">' + note + '</div>' : '') + links;
+  }
+  if (!t){ show('bad', '&#10006;', 'NOT A MOVIE TICKET', null, 'This code isn\u2019t an M&amp;M Cinema ticket.'); return; }
+  fetch(MAMIN_API + '/cinema/' + (admit ? 'admit' : 'check'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: t }) })
+    .then(function(r){ return r.json(); }).then(function(r){
+      var first = r.name ? String(r.name).split(' ')[0] : '';
+      if (r.reason === 'fake') return show('bad', '&#10006;', 'NOT A REAL TICKET', null, 'This ticket wasn\u2019t made by M&amp;M Cinema.');
+      if (r.reason === 'cancelled') return show('bad', '&#10006;', 'TICKET CANCELLED', null, 'This ticket was cancelled, or the showing was removed.');
+      if (r.reason === 'used') return show('warn', '!', 'ALREADY USED', r, 'This ticket was scanned at ' + new Date(r.used).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.');
+      if (r.reason === 'future') return show('info', '&#128197;', 'NOT TODAY', r, 'This ticket is for ' + day(r.date) + '. See you then!');
+      if (r.reason === 'past') return show('warn', '!', 'SHOW&rsquo;S OVER', r, 'This ticket was for ' + day(r.date) + '.');
+      if (!r.ok) return show('bad', '&#10006;', 'CAN&rsquo;T CHECK', null, 'Something went wrong. Try again.');
+      if (r.admitted) return show('ok', '<span class="tick">&#10003;</span>', 'ADMIT ONE', r, 'Enjoy the movie, ' + e(first) + '! &#127871;');
+      show(r.used ? 'warn' : 'info', '&#127915;', r.used ? 'USED TICKET' : 'VALID TICKET', r, r.used ? 'Already scanned at the door.' : 'Show this at the door. Pretend price: $' + r.price + '.');
+    }).catch(function(){ show('bad', '&#10006;', 'CAN&rsquo;T CHECK', null, 'Couldn\u2019t reach Mamin. Check the internet.'); });
+})();
+</script>
+</body>
+</html>

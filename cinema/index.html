@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>M&amp;M Cinema &mdash; A Mamin Company</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#5a0a16">
+<script src="/mamin-auth.js"></script>
+<script src="/air/qrcode.js"></script>
+<style>
+  :root{ --velvet:#7a0e1c; --velvet-dark:#4a0711; --red:#b3182f; --gold:#f5c451; --gold-dark:#c99a2e; --cream:#fff8ea; --ink:#2a1015; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif; color:var(--ink); background:var(--cream); }
+  header{ background:var(--velvet-dark); color:var(--cream); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 20px; }
+  header a{ color:var(--cream); text-decoration:none; font-weight:800; letter-spacing:.12em; font-size:.85rem; }
+  header .who{ font-size:.85rem; opacity:.9; letter-spacing:0; font-weight:600; }
+  header .who a{ letter-spacing:0; color:var(--gold); }
+
+  /* the marquee */
+  .marquee{ position:relative; margin:26px auto 0; width:min(92vw,820px); padding:30px 24px 26px; border-radius:22px; text-align:center;
+    background:linear-gradient(180deg,var(--red),var(--velvet) 70%,var(--velvet-dark)); color:var(--cream); box-shadow:0 18px 40px rgba(74,7,17,.35); overflow:hidden; }
+  .marquee .bulbs, .marquee .bulbs2{ position:absolute; left:14px; right:14px; height:10px; pointer-events:none;
+    background:radial-gradient(circle,#fff6c9 0 3.5px,transparent 4.5px) 0 50%/22px 10px repeat-x; filter:drop-shadow(0 0 4px #ffd76b); animation:chase 1.2s steps(2) infinite; }
+  .marquee .bulbs{ top:10px; } .marquee .bulbs2{ bottom:10px; animation-delay:-.6s; }
+  @keyframes chase{ 50%{ background-position:11px 50%; } }
+  .marquee .kick{ font-size:.75rem; letter-spacing:.35em; color:var(--gold); font-weight:800; }
+  .marquee h1{ margin:8px 0 6px; font-family:Georgia,'Times New Roman',serif; font-size:clamp(2.2rem,7vw,3.6rem); letter-spacing:.08em; color:var(--gold); text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  .marquee p{ margin:0; opacity:.9; }
+
+  main{ width:min(92vw,820px); margin:0 auto; padding:10px 0 60px; }
+  h2{ font-family:Georgia,serif; color:var(--velvet); margin:34px 0 12px; font-size:1.5rem; }
+  .day{ font-weight:800; letter-spacing:.15em; font-size:.75rem; text-transform:uppercase; color:var(--gold-dark); margin:18px 0 8px; }
+  .show{ display:flex; gap:16px; align-items:center; background:white; border-radius:16px; padding:14px; box-shadow:0 6px 18px rgba(74,7,17,.08); margin-bottom:12px; }
+  .poster{ flex:0 0 auto; width:70px; height:100px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:white; font-family:Georgia,serif; font-size:2.2rem; font-weight:900;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.25); text-shadow:0 2px 6px rgba(0,0,0,.3); position:relative; overflow:hidden; }
+  .poster::after{ content:""; position:absolute; left:0; right:0; bottom:0; height:12px; background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 6px,transparent 6px 10px); }
+  .show .info{ flex:1; min-width:0; }
+  .show .t{ font-weight:900; font-size:1.15rem; }
+  .show .m{ font-size:.85rem; opacity:.7; margin-top:3px; }
+  .show .time{ font-size:1.25rem; font-weight:900; color:var(--velvet); margin-top:6px; }
+  .rated{ display:inline-block; border:1.5px solid currentColor; border-radius:4px; font-size:.68rem; font-weight:800; padding:0 4px; margin-right:6px; }
+  .btn{ border:none; border-radius:12px; padding:12px 18px; font:inherit; font-weight:800; cursor:pointer; background:var(--velvet); color:var(--cream); text-decoration:none; display:inline-block; }
+  .btn.gold{ background:var(--gold); color:var(--velvet-dark); }
+  .btn.ghost{ background:white; color:var(--velvet); border:2px solid #ecd9c6; }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .seatsleft{ font-size:.78rem; margin-top:4px; color:#2f7d3a; font-weight:700; }
+  .empty{ background:white; border-radius:16px; padding:28px; text-align:center; opacity:.8; }
+
+  /* seat picker + ticket (overlay) */
+  .ov{ position:fixed; inset:0; background:rgba(30,6,10,.72); display:none; align-items:flex-start; justify-content:center; overflow:auto; padding:30px 14px; z-index:50; }
+  .ov.show{ display:flex; }
+  .sheet{ width:min(560px,100%); background:var(--cream); border-radius:22px; padding:22px; box-shadow:0 30px 60px rgba(0,0,0,.4); }
+  .sheet h3{ margin:0; font-family:Georgia,serif; color:var(--velvet); font-size:1.5rem; }
+  .sheet .sub{ opacity:.75; margin-top:4px; }
+  .room{ margin-top:18px; background:linear-gradient(#2a1015,#3a1820); border-radius:18px; padding:18px 16px 20px; color:var(--cream); text-align:center; }
+  .screen{ margin:0 auto 26px; width:80%; height:14px; border-radius:50% 50% 0 0/100% 100% 0 0; background:linear-gradient(#fffbe6,#cfc3a0); box-shadow:0 8px 30px rgba(255,240,190,.45); }
+  .screen-l{ font-size:.66rem; letter-spacing:.4em; opacity:.6; margin:-18px 0 22px; }
+  .couch{ display:inline-flex; gap:8px; padding:10px 14px 16px; border-radius:18px 18px 10px 10px; background:linear-gradient(#8b5a3c,#6b4129); box-shadow:inset 0 -6px 0 rgba(0,0,0,.2); position:relative; }
+  .couch::before,.couch::after{ content:""; position:absolute; bottom:6px; width:16px; height:44px; border-radius:8px; background:#5a3622; }
+  .couch::before{ left:-10px; } .couch::after{ right:-10px; }
+  .seat{ width:64px; height:58px; border:none; border-radius:12px 12px 8px 8px; background:linear-gradient(#c9906a,#a8734f); color:#fff; font:inherit; font-weight:800; font-size:.8rem; cursor:pointer; box-shadow:inset 0 -5px 0 rgba(0,0,0,.18); }
+  .seat.taken{ background:#4d3a33; color:#a08f87; cursor:not-allowed; }
+  .seat.mine, .floor.mine{ background:linear-gradient(var(--gold),var(--gold-dark)); color:var(--velvet-dark); box-shadow:0 0 0 3px #fff3c4, inset 0 -5px 0 rgba(0,0,0,.15); }
+  .floor{ display:block; width:100%; margin-top:20px; padding:16px; border:2px dashed rgba(255,248,234,.35); border-radius:16px; background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 12px,transparent 12px 24px);
+    color:var(--cream); font:inherit; font-weight:800; cursor:pointer; }
+  .floor small{ display:block; font-weight:600; opacity:.7; margin-top:3px; }
+  .sum{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:18px; flex-wrap:wrap; }
+  .sum .price{ font-size:1.3rem; font-weight:900; color:var(--velvet); }
+  .sum .price small{ display:block; font-size:.72rem; font-weight:600; opacity:.6; }
+  .msg{ margin-top:12px; font-weight:700; color:#b3182f; min-height:1.2em; }
+  .x{ float:right; border:none; background:none; font-size:1.6rem; cursor:pointer; opacity:.5; line-height:1; }
+
+  /* the ticket */
+  .ticket{ display:flex; margin-top:18px; background:white; border-radius:18px; overflow:hidden; box-shadow:0 10px 28px rgba(74,7,17,.18); }
+  .tk-main{ flex:1; padding:18px 18px 16px; border-right:2px dashed #e6d3bd; position:relative; }
+  .tk-main::before{ content:"M&M CINEMA"; display:block; font-size:.7rem; letter-spacing:.3em; font-weight:800; color:var(--gold-dark); }
+  .tk-admit{ font-family:Georgia,serif; font-weight:900; font-size:1.6rem; color:var(--velvet); letter-spacing:.06em; margin:2px 0 10px; }
+  .tk-movie{ font-size:1.2rem; font-weight:900; }
+  .tk-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .tk-grid .l{ font-size:.62rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.5; }
+  .tk-grid .v{ font-weight:800; }
+  .tk-stub{ width:170px; padding:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#fffaf0; }
+  .tk-qr{ width:136px; height:136px; } .tk-qr svg{ width:100%; height:100%; display:block; }
+  .tk-stub small{ margin-top:6px; font-size:.62rem; letter-spacing:.2em; font-weight:800; opacity:.5; }
+  .tk-btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  @media (max-width:520px){ .ticket{ flex-direction:column; } .tk-main{ border-right:none; border-bottom:2px dashed #e6d3bd; } .tk-stub{ width:auto; } .seat{ width:54px; } }
+
+  .mine-list .row{ display:flex; justify-content:space-between; align-items:center; gap:12px; background:white; border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+  .mine-list .row b{ display:block; } .mine-list .row span{ font-size:.85rem; opacity:.7; }
+  footer{ text-align:center; padding:26px; font-size:.8rem; opacity:.6; }
+  footer a{ color:inherit; }
+  @media print{
+    header, .marquee, main > *:not(.print-here), footer, .ov .x, .tk-btns, .ov .sub, #mamin-fx, #mamin-lights, #mamin-top, .mamin-banner{ display:none !important; }
+    .ov{ position:static; display:block !important; background:none; padding:0; } .sheet{ box-shadow:none; background:white; }
+    body > *:not(.ov){ display:none !important; } .ticket{ box-shadow:none; border:1px solid #ccc; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="/">&larr; MAMIN</a>
+  <span class="who" id="who"></span>
+</header>
+
+<div class="marquee">
+  <div class="bulbs"></div><div class="bulbs2"></div>
+  <div class="kick">A MAMIN COMPANY</div>
+  <h1>M&amp;M CINEMA</h1>
+  <p>Now showing in the living room. Grab a seat on the couch, or the floor.</p>
+</div>
+
+<main>
+  <div id="mineBox" style="display:none">
+    <h2>&#127915; My tickets</h2>
+    <div class="mine-list" id="mine"></div>
+  </div>
+  <h2>&#127871; Now showing</h2>
+  <div id="shows"><div class="empty">Loading&hellip;</div></div>
+</main>
+
+<!-- seat picker / ticket -->
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+
+<footer>&copy; <span class="mamin-year">2026</span> M&amp;M Cinema &mdash; Part of <a href="/">Mamin</a>. Tickets cost pretend dollars; nothing is ever charged.</footer>
+
+<script>
+(function(){
+  var API = MAMIN_API + '/cinema', u = MaminAuth.user(), SHOWS = [], SEATS = ['Couch 1', 'Couch 2', 'Couch 3', 'Couch 4'];
+  var e = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
+  var who = document.getElementById('who');
+  who.innerHTML = u ? 'Hi, ' + e(MaminAuth.firstName(u)) + '!' : '<a href="/login.html?next=%2Fcinema%2F">Sign in</a> to get tickets';
+
+  function t12(t){ var p = t.split(':'), h = +p[0]; return ((h + 11) % 12 + 1) + ':' + p[1] + ' ' + (h < 12 ? 'AM' : 'PM'); }
+  function dayName(d){
+    var x = new Date(d + 'T12:00:00'), t = new Date(); t.setHours(12, 0, 0, 0);
+    var diff = Math.round((x - t) / 86400000);
+    var nice = x.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    return diff === 0 ? 'Tonight \u00B7 ' + nice : diff === 1 ? 'Tomorrow \u00B7 ' + nice : nice;
+  }
+  function money(n){ return '$' + (Math.round(n * 100) % 100 ? n.toFixed(2) : n); }
+  function len(m){ return Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; }
+  function poster(title){
+    var h = 0; for (var i = 0; i < title.length; i++) h = (h * 31 + title.charCodeAt(i)) % 360;
+    return '<div class="poster" style="background:linear-gradient(160deg,hsl(' + h + ',70%,48%),hsl(' + ((h + 50) % 360) + ',70%,30%))">' + e(title.trim()[0] || '?').toUpperCase() + '</div>';
+  }
+  function post(path, body){
+    return fetch(API + '/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
+  }
+
+  // ---------- Now showing ----------
+  function load(){
+    fetch(API, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(res){ SHOWS = res.showings || []; draw(); })
+      .catch(function(){ document.getElementById('shows').innerHTML = '<div class="empty">Couldn\u2019t reach M&amp;M Cinema. Check your internet.</div>'; });
+    if (u) loadMine();
+  }
+  function draw(){
+    var box = document.getElementById('shows');
+    if (MaminSettings.get().loungeClosed){ box.innerHTML = '<div class="empty">&#128274; The Lounge is closed right now, so M&amp;M Cinema is too.</div>'; return; }
+    if (!SHOWS.length){ box.innerHTML = '<div class="empty">&#127916; No movies scheduled yet. Check back soon!</div>'; return; }
+    var h = '', lastDay = '';
+    SHOWS.forEach(function(s){
+      if (s.date !== lastDay){ h += '<div class="day">' + dayName(s.date) + '</div>'; lastDay = s.date; }
+      var free = SEATS.length - s.taken.length;
+      h += '<div class="show">' + poster(s.title) + '<div class="info"><div class="t">' + e(s.title) + '</div>'
+        + '<div class="m"><span class="rated">' + e(s.rated) + '</span>' + len(s.minutes) + ' &middot; ' + money(s.price) + '</div>'
+        + '<div class="time">' + t12(s.time) + '</div>'
+        + (s.closed ? '' : '<div class="seatsleft">' + (free ? free + ' couch seat' + (free > 1 ? 's' : '') + ' left' : 'Couch full &middot; floor open') + (s.floor ? ' &middot; ' + s.floor + ' on the floor' : '') + '</div>')
+        + '</div>'
+        + (s.closed ? '<button class="btn" disabled>Started</button>'
+           : u ? '<button class="btn gold" data-id="' + s.id + '">Get tickets</button>'
+           : '<a class="btn ghost" href="/login.html?next=%2Fcinema%2F">Sign in</a>')
+        + '</div>';
+    });
+    box.innerHTML = h;
+    box.querySelectorAll('[data-id]').forEach(function(b){ b.onclick = function(){ pick(b.dataset.id); }; });
+  }
+
+  // ---------- seat picker ----------
+  var ov = document.getElementById('ov'), sheet = document.getElementById('sheet');
+  function close(){ ov.classList.remove('show'); }
+  ov.addEventListener('click', function(ev){ if (ev.target === ov) close(); });
+  function pick(id, chosen, note){
+    var s = SHOWS.find(function(x){ return x.id === id; }); if (!s) return;
+    var h = '<button class="x" type="button" aria-label="Close">&times;</button><h3>' + e(s.title) + '</h3>'
+      + '<div class="sub"><span class="rated">' + e(s.rated) + '</span>' + dayName(s.date) + ' at ' + t12(s.time) + ' &middot; ' + len(s.minutes) + '</div>'
+      + '<div class="room"><div class="screen"></div><div class="screen-l">SCREEN</div><div class="couch">';
+    SEATS.forEach(function(x){
+      var taken = s.taken.indexOf(x) >= 0;
+      h += '<button class="seat' + (taken ? ' taken' : '') + (chosen === x ? ' mine' : '') + '" data-seat="' + x + '"' + (taken ? ' disabled' : '') + '>' + (taken ? '&#10006;' : x.replace('Couch ', '')) + '</button>';
+    });
+    h += '</div><button class="floor' + (chosen === 'Floor' ? ' mine' : '') + '" data-seat="Floor">&#128715; The floor<small>Room for everyone' + (s.floor ? ' &middot; ' + s.floor + ' already here' : '') + '</small></button></div>'
+      + '<div class="sum"><div class="price">' + (chosen ? e(chosen) + ' &middot; ' + money(s.price) : 'Pick a seat') + '<small>Pretend dollars: nothing is charged</small></div>'
+      + '<button class="btn gold" id="buy"' + (chosen ? '' : ' disabled') + '>Get ticket &#127915;</button></div><div class="msg" id="msg">' + (note || '') + '</div>';
+    sheet.innerHTML = h; ov.classList.add('show');
+    sheet.querySelector('.x').onclick = close;
+    sheet.querySelectorAll('[data-seat]').forEach(function(b){ if (!b.disabled) b.onclick = function(){ pick(id, b.dataset.seat); }; });
+    var buy = document.getElementById('buy');
+    buy.onclick = function(){
+      buy.disabled = true; document.getElementById('msg').textContent = 'Getting your ticket\u2026';
+      post('book', { name: u.name, token: MaminAuth.token(), showing: id, seat: chosen }).then(function(res){
+        if (res.showings){ SHOWS = res.showings; draw(); }
+        if (!res.ok){ pick(id, null, e(res.error || 'Couldn\u2019t get a ticket.')); return; }
+        ticket(res.ticket, true); loadMine();
+      }).catch(function(){ document.getElementById('msg').textContent = 'Couldn\u2019t reach M&M Cinema.'; buy.disabled = false; });
+    };
+  }
+
+  // ---------- the ticket ----------
+  function ticket(t, fresh){
+    var h = '<button class="x" type="button" aria-label="Close">&times;</button>'
+      + (fresh ? '<h3>&#127881; Enjoy the show!</h3><div class="sub">Here&rsquo;s your ticket. Show it at the door.</div>' : '<h3>Your ticket</h3>')
+      + '<div class="ticket"><div class="tk-main"><div class="tk-admit">ADMIT ONE</div><div class="tk-movie">' + e(t.title) + '</div>'
+      + '<div class="tk-grid"><div><div class="l">Date</div><div class="v">' + dayName(t.date).replace(/^(Tonight|Tomorrow) \u00B7 /, '') + '</div></div>'
+      + '<div><div class="l">Starts</div><div class="v">' + t12(t.time) + '</div></div>'
+      + '<div><div class="l">Seat</div><div class="v">' + e(t.seat) + '</div></div>'
+      + '<div><div class="l">Rated</div><div class="v">' + e(t.rated) + '</div></div>'
+      + '<div><div class="l">Name</div><div class="v">' + e(t.name || (u && u.name)) + '</div></div>'
+      + '<div><div class="l">Price</div><div class="v">' + money(t.price) + '</div></div></div></div>'
+      + '<div class="tk-stub"><div class="tk-qr" id="tkqr"></div><small>SCAN AT THE DOOR</small></div></div>'
+      + '<div class="tk-btns"><button class="btn" type="button" onclick="print()">&#128424;&#65039; Print</button>'
+      + (t.used ? '' : '<button class="btn ghost" type="button" id="cxl">Cancel ticket</button>')
+      + '<button class="btn gold" type="button" id="done">Done</button></div>';
+    sheet.innerHTML = h; ov.classList.add('show');
+    var qr = qrcode(0, 'M'); qr.addData('https://mamin.is-cool.dev/cinema/ticket.html?t=' + t.t); qr.make();
+    document.getElementById('tkqr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    sheet.querySelector('.x').onclick = close; document.getElementById('done').onclick = close;
+    var c = document.getElementById('cxl');
+    if (c) c.onclick = function(){
+      if (!confirm('Cancel your ticket for ' + t.title + '? Your seat goes back up for grabs.')) return;
+      post('cancel', { name: u.name, token: MaminAuth.token(), showing: t.id, seat: t.seat }).then(function(res){
+        if (res.showings){ SHOWS = res.showings; draw(); } close(); loadMine();
+      });
+    };
+  }
+
+  // ---------- my tickets ----------
+  var MINE = [];
+  function loadMine(){
+    post('mine', { name: u.name, token: MaminAuth.token() }).then(function(res){
+      if (!res.ok) return;
+      var today = new Date(); today = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      MINE = res.tickets.filter(function(t){ return t.date >= today; });
+      var box = document.getElementById('mine');
+      document.getElementById('mineBox').style.display = MINE.length ? '' : 'none';
+      box.innerHTML = MINE.map(function(t, i){
+        return '<div class="row"><div><b>' + e(t.title) + '</b><span>' + dayName(t.date) + ' at ' + t12(t.time) + ' &middot; ' + e(t.seat) + (t.used ? ' &middot; &#9989; used' : '') + '</span></div>'
+          + '<button class="btn gold" data-i="' + i + '">Show ticket</button></div>';
+      }).join('');
+      box.querySelectorAll('[data-i]').forEach(function(b){ b.onclick = function(){ ticket(MINE[+b.dataset.i]); }; });
+    }).catch(function(){});
+  }
+
+  load(); setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>

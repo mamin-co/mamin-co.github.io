@@ -58,6 +58,16 @@
           "sizes": "192x192"
         }
       ]
+    },
+    {
+      "name": "M&M Cinema",
+      "url": "/cinema/",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

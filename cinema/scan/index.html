@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" class="mamin-nobg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ticket Scanner &mdash; M&amp;M Cinema</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a1015">
+<script>
+  // The camera only works on the secure (https) address
+  if (location.protocol === 'http:' && location.hostname !== 'localhost') location.replace('https://' + location.host + location.pathname + location.search);
+</script>
+<script src="/mamin-auth.js"></script>
+<script src="/air/jsqr.js"></script>
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; background:#2a1015; overflow:hidden; }
+  body{ font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif; color:white; }
+  .brand, .label{ font-family:Georgia,'Times New Roman',serif; }
+  #start{ position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center; padding:24px; z-index:5; }
+  #start .brand{ font-weight:900; letter-spacing:3px; font-size:1.1rem; opacity:.85; }
+  #start .brand span{ display:inline-block; transform:rotate(45deg); margin-right:6px; }
+  #start h1{ margin:0; font-size:2.2rem; letter-spacing:1px; }
+  #err{ color:#ffb3c4; max-width:420px; min-height:1.2em; }
+  #scanner{ position:fixed; inset:0; display:none; }
+  video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  video.mirror{ transform:scaleX(-1); }
+  .box{ position:absolute; left:50%; top:50%; width:min(62vw,62vh); height:min(62vw,62vh); transform:translate(-50%,-50%); pointer-events:none;
+    border-radius:10px; box-shadow:0 0 0 200vmax rgba(10,20,40,.6); }
+  .box i{ position:absolute; width:16%; height:16%; border:6px solid white; border-radius:6px; }
+  .box i:nth-child(1){ left:0; top:0; border-right:0; border-bottom:0; }
+  .box i:nth-child(2){ right:0; top:0; border-left:0; border-bottom:0; }
+  .box i:nth-child(3){ left:0; bottom:0; border-right:0; border-top:0; }
+  .box i:nth-child(4){ right:0; bottom:0; border-left:0; border-top:0; }
+  .box .line{ position:absolute; left:6%; right:6%; height:3px; background:#f5c451; box-shadow:0 0 14px #f5c451; animation:sweep 2.2s ease-in-out infinite; }
+  @keyframes sweep{ 0%,100%{ top:8%; } 50%{ top:92%; } }
+  .label{ position:absolute; left:0; right:0; bottom:max(5vh,env(safe-area-inset-bottom)); text-align:center; font-weight:900; letter-spacing:3px; font-size:clamp(1rem,2.6vh,1.6rem); text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  .label span{ display:inline-block; transform:rotate(45deg); margin-right:8px; }
+  #result{ position:fixed; inset:0; display:none; background:#2a1015; z-index:10; }
+  #result iframe{ width:100%; height:100%; border:0; display:block; }
+  #toast{ display:none !important;  position:absolute; left:50%; bottom:5vh; transform:translate(-50%,30px); opacity:0; transition:all .35s; background:#0f1b2e; color:white;
+    padding:14px 24px; border-radius:16px; font-weight:800; font-size:clamp(1rem,2.6vh,1.5rem); box-shadow:0 10px 30px rgba(0,0,0,.35); white-space:nowrap; }
+  #toast.show{ opacity:1; transform:translate(-50%,0); }
+  #toast b{ color:#FFD54F; }
+  #bar{ position:absolute; left:0; bottom:0; height:8px; background:#f5c451; width:100%; }
+  #bar.run{ transition:width 5s linear; width:0; }
+</style>
+</head>
+<body>
+<div id="start">
+  <div class="brand" style="color:#f5c451">M&amp;M CINEMA</div>
+  <h1>Ticket Scanner</h1>
+  <div id="err"></div>
+</div>
+
+<div id="scanner">
+  <video id="cam" playsinline muted autoplay></video>
+  <div class="box"><i></i><i></i><i></i><i></i><div class="line"></div></div>
+  <div class="label">&#127871; SCAN MOVIE TICKET</div>
+</div>
+
+<div id="result"><iframe id="frame" title="Boarding pass"></iframe><div id="toast"></div><div id="bar"></div></div>
+
+<script>
+(function(){
+  var SHOW_MS = 5000;
+  var video = document.getElementById('cam'), err = document.getElementById('err');
+  var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+  var stream = null, showing = false, lastText = '', lastAt = 0, wake = null;
+  var detector = null;
+  try { if ('BarcodeDetector' in window) detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch(e){}
+
+  function fullscreen(){
+    var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (f && !(document.fullscreenElement || document.webkitFullscreenElement)) try { var r = f.call(el); if (r && r.catch) r.catch(function(){}); } catch(e){}
+  }
+  function keepAwake(){
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(w){ wake = w; }).catch(function(){});
+  }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && stream) keepAwake(); });
+
+  // Ask for a camera, but give up on it after a few seconds if it never answers
+  function tryCam(constraints, ms){
+    return new Promise(function(ok, bad){
+      var done = false;
+      var t = setTimeout(function(){ done = true; bad({ name: 'Timeout' }); }, ms);
+      navigator.mediaDevices.getUserMedia({ video: constraints, audio: false }).then(function(s){
+        if (done){ s.getTracks().forEach(function(x){ x.stop(); }); return; }
+        clearTimeout(t); done = true; ok(s);
+      }, function(e){ if (!done){ clearTimeout(t); done = true; bad(e); } });
+    });
+  }
+  function useStream(s){
+    stream = s; video.srcObject = s;
+    video.classList.add('mirror');   // always shown like a mirror (scanning still reads the real picture)
+    // Turn on continuous autofocus if the camera can do it
+    try {
+      var tr = s.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {};
+      if (cap.focusMode && cap.focusMode.indexOf('continuous') >= 0)
+        tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function(){});
+    } catch(e){}
+    return video.play();
+  }
+  function startCam(){
+    // First: whichever camera was picked when allowing camera access
+    return tryCam(true, 7000).then(useStream, function(first){
+      if (first && first.name === 'NotAllowedError') throw first;
+      // Some computers (like a Raspberry Pi 5) list extra "video" parts that aren't cameras,
+      // and the browser can get stuck on one. Try each camera one at a time, real ones first.
+      err.textContent = 'Looking for a working camera\u2026';
+      var stuck = setTimeout(function(){ if (!stream) err.textContent = 'The browser\u2019s camera system is stuck (not the website). Check that the camera works on this computer, then reload.'; }, 8000);
+      return navigator.mediaDevices.enumerateDevices().then(function(list){ clearTimeout(stuck);
+        var cams = list.filter(function(d){ return d.kind === 'videoinput'; });
+        var junk = /pispbe|hevc|rpivid|codec|isp|bcm2835|unicam|rp1-cfe/i, good = /usb|uvc|webcam|camera|hd|logi/i;
+        cams.sort(function(a, b){
+          function score(d){ return (junk.test(d.label) ? 2 : 0) - (good.test(d.label) ? 1 : 0); }
+          return score(a) - score(b);
+        });
+        if (!cams.length) throw { name: 'NotFoundError' };
+        var k = 0;
+        function next(){
+          if (k >= cams.length) throw first && first.name !== 'Timeout' ? first : { name: 'NotReadableError' };
+          var d = cams[k++];
+          err.textContent = 'Trying camera ' + k + ' of ' + cams.length + (d.label ? ' (' + d.label + ')' : '') + '\u2026';
+          return tryCam({ deviceId: { exact: d.deviceId } }, 6000).then(useStream, next);
+        }
+        return next();
+      });
+    });
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ err.textContent = 'This browser can\u2019t use the camera here.' + (window.isSecureContext ? '' : ' (Not a secure https page.)'); }
+  else { err.textContent = 'Waiting for the camera\u2026';
+    var slow = 0;
+    startCam().then(function(){
+      document.getElementById('start').style.display = 'none';
+      document.getElementById('scanner').style.display = 'block';
+      keepAwake(); requestAnimationFrame(tick);
+    }).catch(function(e){ clearTimeout(slow);
+      var n = e && e.name, msg = {
+        NotFoundError: 'No camera found. (On a Raspberry Pi, a ribbon-cable camera may not show up in the browser \u2014 a USB webcam works best.)',
+        NotAllowedError: 'Camera blocked. Allow camera access for this site, then reload.',
+        NotReadableError: 'The camera is busy or not responding. Close other apps using it, then reload.',
+        OverconstrainedError: 'This camera didn\u2019t work. Try another camera, then reload.'
+      }[n] || 'Camera problem. Reload to try again.';
+      err.textContent = msg + (n ? ' (' + n + ')' : '');
+    }); }
+  // Browsers only allow full screen after a tap, so any tap makes it full screen
+  document.addEventListener('pointerdown', fullscreen);
+
+  // What was scanned: a movie ticket, or something else
+  function what(text){
+    try {
+      var u = new URL(text);
+      if (/\/verify\.html$/.test(u.pathname)) return { kind: 'pass', p: u.searchParams.get('p') || '' };
+      if (/\/cinema\/ticket(\.html)?$/.test(u.pathname)) return { kind: 'ticket', t: u.searchParams.get('t') || '' };
+    } catch(e){}
+    return { kind: 'other' };
+  }
+  function passUrl(w){
+    // The cinema door only takes movie tickets; scanning one lets that person in (once)
+    return '/cinema/ticket.html?kiosk=1&admit=1&t=' + encodeURIComponent(w.kind === 'ticket' ? w.t : '');
+  }
+  // Frequent flyer: tell Mamin this pass boarded today, and show the miles earned
+  function addMiles(p){
+    var t = document.getElementById('toast'); t.className = ''; t.innerHTML = '';
+    if (typeof MAMIN_API === 'undefined') return;
+    fetch(MAMIN_API + '/miles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p: p }) })
+      .then(function(r){ return r.json(); }).then(function(res){
+        if (!res || !res.ok || !res.name) return;
+        var first = res.name.split(' ')[0], total = (res.miles || 0).toLocaleString();
+        if (res.awarded > 0) t.innerHTML = '\u2708\uFE0F <b>+' + res.awarded.toLocaleString() + ' miles</b> for ' + first + ' \u00B7 ' + total + ' total'
+          + (res.upgraded ? ' \u00B7 \uD83C\uDF89 Now <b>' + res.tier + '</b>!' : ' \u00B7 ' + res.tier);
+        else if (res.reason === 'already') t.textContent = 'Miles already added for this pass \u00B7 ' + first + ': ' + total;
+        else return;
+        t.className = 'show';
+      }).catch(function(){});
+  }
+
+  function show(text){
+    showing = true;
+    var r = document.getElementById('result'), bar = document.getElementById('bar');
+    var w = what(text);
+    document.getElementById('frame').src = passUrl(w);
+    document.getElementById('toast').className = '';
+    r.style.display = 'block';
+    bar.classList.remove('run'); bar.style.width = '100%'; void bar.offsetWidth;
+    bar.style.width = ''; bar.classList.add('run');
+    setTimeout(function(){
+      r.style.display = 'none'; document.getElementById('frame').src = 'about:blank';
+      showing = false; lastText = text; lastAt = Date.now();
+      requestAnimationFrame(tick);
+    }, SHOW_MS);
+  }
+
+  function found(text){
+    // Don't re-show the same pass if it's still held up right after going back
+    if (text === lastText && Date.now() - lastAt < 2500) return false;
+    show(text); return true;
+  }
+
+  var busy = false, n = 0;
+  function tick(){
+    if (showing) return;
+    requestAnimationFrame(tick);
+    if (busy || video.readyState < 2 || (n++ % 3)) return;
+    if (detector){
+      busy = true;
+      detector.detect(video).then(function(codes){ busy = false; if (codes.length && !showing) found(codes[0].rawValue); })
+        .catch(function(){ busy = false; detector = null; });
+      return;
+    }
+    var w = video.videoWidth, h = video.videoHeight; if (!w) return;
+    var s = Math.min(1, 640 / Math.max(w, h)); canvas.width = Math.round(w * s); canvas.height = Math.round(h * s);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    var code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+    if (code && code.data) found(code.data);
+  }
+})();
+</script>
+</body>
+</html>

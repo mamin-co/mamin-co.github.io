@@ -133,6 +133,16 @@
   .chip.teximac{ background:#005C5C; }
   .chip.anywair{ background:linear-gradient(90deg,#6C4BD8,#FF9F43); }
 
+  /* M&M Cinema */
+  .cinema .brand-top{ background:linear-gradient(180deg,#b3182f,#7a0e1c 70%,#4a0711); position:relative; }
+  .cinema .brand-top::before, .cinema .brand-top::after{ content:""; position:absolute; left:12px; right:12px; height:8px; pointer-events:none;
+    background:radial-gradient(circle,#fff6c9 0 2.5px,transparent 3.5px) 0 50%/16px 8px repeat-x; filter:drop-shadow(0 0 3px #ffd76b); }
+  .cinema .brand-top::before{ top:10px; } .cinema .brand-top::after{ bottom:10px; }
+  .cinema .marq{ font-family:Georgia,serif; font-weight:900; font-size:1.9rem; letter-spacing:.1em; color:#f5c451; text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  .cinema h2{ color:#7a0e1c; }
+  .cinema .go{ background:#7a0e1c; }
+  .chip.c1{ background:#7a0e1c; } .chip.c2{ background:#c99a2e; }
+
   /* M&M Lounge */
   .lounge .brand-top{ background:var(--lounge-cream); border-bottom:1px solid #e8e4de; }
   .lounge .brand-top img{ width:140px; height:140px; border-radius:50%; object-fit:cover; mix-blend-mode:multiply; }
@@ -190,7 +200,7 @@
   <div class="hero">
     <div class="eyebrow">The Mamin Company</div>
     <h1>Welcome to Mamin.</h1>
-    <p class="tagline">Mamin is the family company behind M&amp;M Air and M&amp;M Lounge. Pick where you want to go.</p>
+    <p class="tagline">Mamin is the family company behind M&amp;M Air, M&amp;M Lounge and M&amp;M Cinema. Pick where you want to go.</p>
   </div>
 
   <div class="section-label">Our Companies</div>
@@ -227,6 +237,21 @@
           <span class="chip l1">Members</span>
         </div>
         <span class="go">Visit the Lounge <span class="arrow">&rarr;</span></span>
+      </div>
+    </a>
+    <a class="brand cinema" href="/cinema/">
+      <div class="brand-top">
+        <span class="marq">M&amp;M CINEMA</span>
+      </div>
+      <div class="brand-body">
+        <h2>M&amp;M Cinema</h2>
+        <p>Movie night in the living room. Pick your seat on the couch (or the floor) and get a ticket.</p>
+        <div class="chips">
+          <span class="chip c1">Now Showing</span>
+          <span class="chip c2">Couch Seats</span>
+          <span class="chip c1">Tickets</span>
+        </div>
+        <span class="go">Get tickets <span class="arrow">&rarr;</span></span>
       </div>
     </a>
   </div>

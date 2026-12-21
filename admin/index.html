@@ -73,6 +73,8 @@
   .fl tr.cx .fno{ opacity:.6; } .fl .w-code{ width:64px; } .fl .w-gate{ width:60px; } .fl .w-t{ width:112px; } .fl .w-n{ width:70px; } .fl .w-st{ width:128px; }
   .fl tr.cx input:not(.st){ text-decoration:line-through; opacity:.6; }
   .fl .del{ width:36px; height:36px; border:none; border-radius:8px; background:#fdecef; color:var(--bad); cursor:pointer; }
+  table.cn{ min-width:760px; } .fl.cn td:first-child{ min-width:200px; }
+  .fl .booked td{ border-top:none; padding:0 4px 10px; font-size:.82rem; opacity:.75; }
   .ff{ display:grid; grid-template-columns:1fr 130px 90px; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); }
   #ffList .ff:first-child{ border-top:none; }
   .ff input{ width:100%; padding:8px 10px; border:2px solid var(--line); border-radius:9px; font:inherit; text-align:right; }
@@ -234,6 +236,20 @@
       <div class="mem-foot">Pick the airline, then type the flight number. Hawaimin flies to real places in Hawaii and Teximac to real places in Texas; Anywair flies to made-up places. By habit Hawaimin uses A gates, Teximac B gates and Anywair C gates. Changes show on every departure board, the booking pages, boarding passes and the Window Seat within about 2 minutes. Removing a flight makes its old boarding passes stop working.</div>
     </div>
 
+    <div class="card" id="cnCard" style="display:none">
+      <h2>&#127916; M&amp;M Cinema showings</h2>
+      <div class="fl-wrap"><table class="fl cn">
+        <thead><tr><th>Movie</th><th>Rated</th><th>Mins</th><th>Date</th><th>Starts</th><th>Price $</th><th></th></tr></thead>
+        <tbody id="cnList"></tbody>
+      </table></div>
+      <div class="mem-btns">
+        <button class="btn ghost" type="button" id="btnAddCn">+ Add showing</button>
+        <button class="btn" type="button" id="btnSaveCn">Save showings</button>
+        <span class="mem-note" id="cnNote"></span>
+      </div>
+      <div class="mem-foot">Members get tickets at mamin.is-cool.dev/cinema: 4 couch seats plus the floor, for pretend dollars. Scan tickets at /cinema/scan. Removing a showing cancels its tickets.</div>
+    </div>
+
     <div class="card" id="paCard" style="display:none">
       <h2>&#9992;&#65039; Captain announcement</h2>
       <div class="ann">
@@ -269,7 +285,7 @@
 
 <script>
   var API = 'https://mamin.macmellors.workers.dev';
-  var creds = null, S = null, M = null, G = null, A = null, P = null, F = null, FL = null, memDirty = false, flDirty = false;
+  var creds = null, S = null, M = null, G = null, A = null, P = null, F = null, FL = null, CN = null, memDirty = false, flDirty = false, cnDirty = false;
 
   function call(update){
     return fetch(API + '/admin', {
@@ -314,6 +330,7 @@
     renderBook();
     renderFlyers();
     if (!flDirty) renderFlights();
+    if (!cnDirty) renderCinema();
     document.getElementById('paLast').textContent = P ? 'Last sent ' + new Date(P.at).toLocaleString() + ': \u201C' + P.text + '\u201D' : '';
     if (!memDirty) renderMembers();
     var p = document.getElementById('annPreview');
@@ -329,7 +346,7 @@
     return call(update).then(function(res){
       document.querySelectorAll('#dash input, #dash button, #dash select').forEach(function(x){ if (!x.dataset.lock) x.disabled = false; });
       if (!res.ok){ setStatus('error', res.error || 'Couldn\u2019t save'); if (update && update.members) document.getElementById('memNote').textContent = res.error || ''; else render(); return; }
-      S = res.settings; if (res.mail) M = res.mail; if (res.guestbook) G = res.guestbook; if (res.accounts){ A = res.accounts; memDirty = false; } if ('pa' in res) P = res.pa; if (res.flyers) F = res.flyers; if (res.flights){ FL = res.flights; flDirty = false; } render(); setStatus('saved', okText || 'Saved \u2713');
+      S = res.settings; if (res.mail) M = res.mail; if (res.guestbook) G = res.guestbook; if (res.accounts){ A = res.accounts; memDirty = false; } if ('pa' in res) P = res.pa; if (res.flyers) F = res.flyers; if (res.flights){ FL = res.flights; flDirty = false; } if (res.cinema){ CN = res.cinema; cnDirty = false; } render(); setStatus('saved', okText || 'Saved \u2713');
     }).catch(function(){
       document.querySelectorAll('#dash input, #dash button, #dash select').forEach(function(x){ if (!x.dataset.lock) x.disabled = false; });
       setStatus('error', 'Couldn\u2019t reach the Worker'); render();
@@ -337,7 +354,7 @@
   }
 
   function showDash(res){
-    S = res.settings; M = res.mail || null; G = res.guestbook || null; A = res.accounts || null; P = res.pa || null; F = res.flyers || null; FL = res.flights || null;
+    S = res.settings; M = res.mail || null; G = res.guestbook || null; A = res.accounts || null; P = res.pa || null; F = res.flyers || null; FL = res.flights || null; CN = res.cinema || null;
     if ('pa' in res) document.getElementById('paCard').style.display = '';
     document.getElementById('signinView').style.display = 'none';
     document.getElementById('dash').style.display = 'block';
@@ -419,6 +436,58 @@
       return { was: r.dataset.was || undefined, name: r.querySelector('.n').value, password: r.querySelector('.p').value, role: r.querySelector('.r').value };
     });
     save({ members: list }, 'Members saved \u2713');
+  });
+
+  // ---------- M&M Cinema ----------
+  function renderCinema(){
+    var card = document.getElementById('cnCard');
+    if (!CN){ card.style.display = 'none'; return; }
+    card.style.display = '';
+    document.getElementById('cnList').innerHTML = '';
+    CN.forEach(addCnRow);
+    document.getElementById('cnNote').textContent = CN.length ? '' : 'No showings yet. Add one!';
+    document.getElementById('cnNote').className = 'mem-note';
+  }
+  function addCnRow(sh){
+    var today = new Date(), iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    sh = sh || { title: '', rated: 'G', minutes: 100, date: iso, time: '19:00', price: 8 };
+    var tr = document.createElement('tr'); tr.className = 'cn-row'; tr.dataset.id = sh.id || '';
+    tr.innerHTML = '<td><input class="title" placeholder="Movie title" maxlength="60"></td>'
+      + '<td class="w-n"><select class="rated"><option>G</option><option>PG</option><option>PG-13</option><option>NR</option></select></td>'
+      + '<td class="w-n"><input class="min" type="number" min="10" max="400"></td>'
+      + '<td class="w-t"><input class="date" type="date"></td>'
+      + '<td class="w-t"><input class="time" type="time"></td>'
+      + '<td class="w-n"><input class="price" type="number" min="0" step="0.5"></td>'
+      + '<td><button class="del" type="button" title="Remove showing">&#10005;</button></td>';
+    var q = function(c){ return tr.querySelector('.' + c); };
+    q('title').value = sh.title; q('rated').value = sh.rated; q('min').value = sh.minutes; q('date').value = sh.date; q('time').value = sh.time; q('price').value = sh.price;
+    tr.querySelectorAll('input, select').forEach(function(x){ x.addEventListener('input', cnMark); x.addEventListener('change', cnMark); });
+    var list = document.getElementById('cnList'); list.appendChild(tr);
+    var sub = null;
+    if (sh.seats && sh.seats.length){
+      sub = document.createElement('tr'); sub.className = 'booked';
+      sub.innerHTML = '<td colspan="7"></td>';
+      sub.firstChild.textContent = '\uD83C\uDFAB ' + sh.seats.map(function(x){ return x.seat + ': ' + x.name + (x.used ? ' \u2705' : ''); }).join(' \u00B7 ');
+      list.appendChild(sub);
+    }
+    q('del').onclick = function(){
+      var n = sh.seats ? sh.seats.length : 0;
+      if (q('title').value.trim() && !confirm('Remove ' + q('title').value.trim() + '?' + (n ? ' Its ' + n + ' ticket' + (n > 1 ? 's' : '') + ' will be cancelled' : '') + ' (after you click Save showings).')) return;
+      tr.remove(); if (sub) sub.remove(); cnMark();
+    };
+    return tr;
+  }
+  function cnMark(){ cnDirty = true; var n = document.getElementById('cnNote'); n.textContent = 'Not saved yet'; n.className = 'mem-note dirty'; }
+  document.getElementById('btnAddCn').addEventListener('click', function(){ addCnRow().querySelector('.title').focus(); cnMark(); });
+  document.getElementById('btnSaveCn').addEventListener('click', function(){
+    var list = Array.prototype.map.call(document.querySelectorAll('#cnList tr.cn-row'), function(tr){
+      var q = function(c){ return tr.querySelector('.' + c).value; };
+      return { id: tr.dataset.id || undefined, title: q('title'), rated: q('rated'), minutes: q('min'), date: q('date'), time: q('time'), price: q('price') };
+    });
+    save({ cinema: list }, 'Showings saved \u2713').then(function(){
+      var n = document.getElementById('cnNote');
+      if (cnDirty && document.getElementById('status').textContent.indexOf('saved') < 0){ n.textContent = document.getElementById('status').textContent; n.className = 'mem-note'; }
+    });
   });
 
   // ---------- flights ----------
