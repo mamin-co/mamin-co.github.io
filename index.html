@@ -165,6 +165,15 @@
     .hero{ padding:36px 24px; }
     .hero::after{ font-size:7rem; }
   }
+  /* Get the Mamin app (only shown in a normal browser tab) */
+  .install{ display:flex; gap:14px; align-items:center; background:white; border:2px solid var(--pink-light); border-radius:18px; padding:16px 18px; margin-bottom:22px;
+    box-shadow:0 8px 22px rgba(18,62,120,.08); }
+  .install img{ width:52px; height:52px; border-radius:14px; flex:0 0 auto; }
+  .install .tx{ flex:1; font-size:.95rem; line-height:1.5; }
+  .install .tx b.t{ display:block; font-size:1.05rem; color:var(--blue-dark); }
+  .install .go{ border:none; border-radius:12px; padding:12px 18px; background:var(--blue-dark); color:white; font:inherit; font-weight:800; cursor:pointer; flex:0 0 auto; }
+  .install .x{ border:none; background:none; font-size:1.3rem; opacity:.4; cursor:pointer; padding:4px 6px; align-self:flex-start; }
+  @media (max-width:560px){ .install{ flex-wrap:wrap; } .install .go{ width:100%; } }
 </style>
 </head>
 <body>
@@ -176,6 +185,7 @@
 </header>
 
 <main>
+  <div class="install" id="install" style="display:none"></div>
   <div class="hero">
     <div class="eyebrow">The Mamin Company</div>
     <h1>Welcome to Mamin.</h1>
@@ -225,9 +235,40 @@
   </div>
 </main>
 
-<footer><a href="/app/" style="font-weight:800">&#128242; Get the Mamin app</a> &middot; <a href="/card/">&#127915; My member card</a><br>&copy; Mamin &mdash; <a href="https://mamin.is-cool.dev/air/">M&amp;M Air</a> &middot; <a href="https://mamin.is-cool.dev/lounge/">M&amp;M Lounge</a></footer>
+<footer><a href="#install" onclick="showInstall(true)" style="font-weight:800">&#128242; Get the Mamin app</a> &middot; <a href="/card/">&#127915; My member card</a><br>&copy; Mamin &mdash; <a href="https://mamin.is-cool.dev/air/">M&amp;M Air</a> &middot; <a href="https://mamin.is-cool.dev/lounge/">M&amp;M Lounge</a></footer>
 
 <script>
+  // ---------- Mamin app: install instructions when not already in the app ----------
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function(){});
+  var installPrompt = null;
+  function inApp(){ return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+  function showInstall(force){
+    var box = document.getElementById('install');
+    if (inApp()){ box.style.display = 'none'; return; }
+    try { if (!force && localStorage.getItem('mamin_install_hide')) return; } catch(e){}
+    var ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var how;
+    if (installPrompt) how = 'Install Mamin like a real app, with its own icon and window.';
+    else if (ios && !/CriOS|FxiOS|EdgiOS/.test(ua)) how = 'Tap the <b>Share</b> button <b>&#11014;&#65039;</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.';
+    else if (ios) how = 'Open this page in <b>Safari</b>, tap <b>Share &#11014;&#65039;</b>, then <b>Add to Home Screen</b>.';
+    else if (/Android/.test(ua)) how = 'Tap the <b>&#8942;</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.';
+    else if (/Firefox/.test(ua)) how = 'Firefox can&rsquo;t install apps. Open this page in <b>Chrome</b> or <b>Edge</b> to install Mamin.';
+    else how = 'Click the <b>install icon</b> at the right end of the address bar, or the <b>&#8942;</b> menu &rarr; <b>Install Mamin</b>.';
+    box.innerHTML = '<img src="/icon-192.png" alt=""><div class="tx"><b class="t">&#128242; Get the Mamin app</b>' + how + '</div>'
+      + (installPrompt ? '<button class="go" type="button" id="instGo">Install</button>' : '')
+      + '<button class="x" type="button" title="Hide" id="instX">&#10005;</button>';
+    box.style.display = '';
+    if (installPrompt) document.getElementById('instGo').onclick = function(){ installPrompt.prompt(); };
+    document.getElementById('instX').onclick = function(){ box.style.display = 'none'; try { localStorage.setItem('mamin_install_hide', '1'); } catch(e){} };
+    if (force) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installPrompt = e; showInstall(); });
+  addEventListener('appinstalled', function(){
+    var box = document.getElementById('install'); installPrompt = null;
+    box.innerHTML = '<img src="/icon-192.png" alt=""><div class="tx"><b class="t">&#9989; Mamin is installed!</b>Open it from your Start menu, taskbar or home screen.</div>';
+  });
+  showInstall(location.hash === '#install');
+
   (function(){
     var u = MaminAuth.user(), box = document.getElementById('acct');
     if (!u) return;
