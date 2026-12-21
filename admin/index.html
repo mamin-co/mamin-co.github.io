@@ -231,7 +231,7 @@
         <button class="btn" type="button" id="btnSaveFl">Save flights</button>
         <span class="mem-note" id="flNote"></span>
       </div>
-      <div class="mem-foot">Pick the airline, then type the flight number. Changes show on every departure board, the booking pages, boarding passes and the Window Seat within about 2 minutes. Removing a flight makes its old boarding passes stop working.</div>
+      <div class="mem-foot">Pick the airline, then type the flight number. Hawaimin flies to real places in Hawaii and Teximac to real places in Texas; Anywair flies to made-up places. By habit Hawaimin uses A gates, Teximac B gates and Anywair C gates. Changes show on every departure board, the booking pages, boarding passes and the Window Seat within about 2 minutes. Removing a flight makes its old boarding passes stop working.</div>
     </div>
 
     <div class="card" id="paCard" style="display:none">
@@ -433,7 +433,7 @@
   function addFlRow(f){
     f = f || { no: '', to: '', code: '', gate: '', depart: '12:00', minutes: 90, fare: 100 };
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td class="w-al"><select class="al"><option value="HM">Hawaimin</option><option value="TX">Teximac</option></select></td>'
+    tr.innerHTML = '<td class="w-al"><select class="al"><option value="HM">Hawaimin</option><option value="TX">Teximac</option><option value="AW">Anywair</option></select></td>'
       + '<td class="w-no"><div class="fno"><span class="pre"></span><input class="no" placeholder="5" maxlength="4" inputmode="numeric"></div></td>'
       + '<td><input class="to" placeholder="Destination" maxlength="30"></td>'
       + '<td class="w-code"><input class="code" placeholder="ABC" maxlength="3"></td>'
@@ -446,7 +446,7 @@
       + '<td><button class="del" type="button" title="Remove flight">&#10005;</button></td>';
     var q = function(c){ return tr.querySelector('.' + c); };
     var m = /^([A-Z]+)\s*(\d*)$/.exec(f.no || '');
-    q('al').value = m && m[1] === 'TX' ? 'TX' : 'HM'; q('no').value = m ? m[2] : '';
+    q('al').value = m && (m[1] === 'TX' || m[1] === 'AW') ? m[1] : 'HM'; q('no').value = m ? m[2] : '';
     q('pre').textContent = q('al').value;
     q('al').addEventListener('change', function(){ q('pre').textContent = q('al').value; });
     q('no').addEventListener('input', function(){ q('no').value = q('no').value.replace(/\D/g, ''); });
