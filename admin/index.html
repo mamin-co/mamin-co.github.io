@@ -151,6 +151,7 @@
   .preview{ margin-top:12px; background:linear-gradient(90deg,#1E5AA8,#FF5FA2); color:white; text-align:center; padding:9px 14px; border-radius:10px; font-weight:700; font-size:.9rem; }
   .foot{ text-align:center; font-size:.8rem; opacity:.55; margin-top:24px; line-height:1.6; }
   @media (max-width:520px){ .row .state{ display:none; } .title h1{ font-size:1.5rem; } }
+  .resetScans{ margin-left:10px; padding:3px 10px; border-radius:8px; border:1px solid #c9a; background:#fff4f8; color:#8a1d4a; font:inherit; font-size:.85em; font-weight:700; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -532,6 +533,17 @@
       sub = document.createElement('tr'); sub.className = 'booked';
       sub.innerHTML = '<td colspan="9"></td>';
       sub.firstChild.textContent = '\uD83C\uDFAB ' + sh.seats.map(function(x){ return x.seat + ': ' + x.name + (x.used ? ' \u2705' : ''); }).join(' \u00B7 ');
+      var scanned = sh.seats.filter(function(x){ return x.used; }).length;
+      if (scanned){
+        var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'resetScans';
+        rb.textContent = '\u21BA Reset scans (' + scanned + ')';
+        rb.onclick = function(){
+          if (cnDirty){ alert('Save showings first, then reset the scans.'); return; }
+          if (!confirm('Reset who was scanned in for ' + sh.title + '? Their tickets will scan again as new.')) return;
+          save({ cinemaResetScans: sh.id }, 'Scans reset \u2713');
+        };
+        sub.firstChild.appendChild(rb);
+      }
       list.appendChild(sub);
     }
     q('del').onclick = function(){

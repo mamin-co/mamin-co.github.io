@@ -53,6 +53,33 @@
   .show h2{ font-family:Georgia,serif; font-size:12vh; margin:2vh 0 1vh; color:var(--gold); letter-spacing:.06em; }
   .show p{ font-size:3.4vh; opacity:.85; margin:.5vh 0; }
   .empty{ text-align:center; } .empty .em{ font-size:14vh; } .empty h1{ font-size:8vh; }
+  .seats i.in{ background:#ffe08a; box-shadow:0 0 1.6vh #ffd24d, inset 0 -.4vh 0 rgba(0,0,0,.15); animation:sit .8s ease-out; }
+  @keyframes sit{ 0%{ transform:scale(1.8); } 60%{ transform:scale(.9); } }
+  /* check-in pop-ups */
+  .arrivals{ position:fixed; top:12vh; right:11vw; z-index:6; display:flex; flex-direction:column; gap:1.2vh; align-items:flex-end; }
+  .arr{ background:linear-gradient(135deg,#f5c451,#e0a92e); color:#4a0711; border-radius:1.4vh; padding:1.6vh 2.6vh; font-size:3vh; font-weight:800; box-shadow:0 1.5vh 4vh rgba(0,0,0,.55);
+    animation:arrIn .7s cubic-bezier(.2,1.4,.4,1), arrOut .6s ease-in 7.4s forwards; }
+  .arr small{ display:block; font-size:2vh; font-weight:700; opacity:.75; margin-top:.3vh; }
+  @keyframes arrIn{ from{ transform:translateX(60vw) rotate(4deg); } }
+  @keyframes arrOut{ to{ transform:translateX(60vw); opacity:0; } }
+  /* final 10 seconds: old film leader */
+  .leader{ position:fixed; inset:0; z-index:7; display:none; align-items:center; justify-content:center; background:#cbbf9e; overflow:hidden; animation:flick .12s steps(2) infinite; }
+  .leader.on{ display:flex; }
+  @keyframes flick{ 50%{ filter:brightness(.88) contrast(1.1); } }
+  .leader .x{ position:absolute; background:#2b2419; opacity:.8; }
+  .leader .x.h{ left:0; right:0; top:50%; height:.5vh; } .leader .x.v{ top:0; bottom:0; left:50%; width:.5vh; }
+  .leader .ring{ position:absolute; width:70vh; height:70vh; border-radius:50%; border:.8vh solid #2b2419; }
+  .leader .ring.in{ width:56vh; height:56vh; border-width:.5vh; }
+  .leader .sweep{ position:absolute; width:70vh; height:70vh; border-radius:50%; background:conic-gradient(rgba(43,36,25,.55) var(--a,0deg), transparent 0); }
+  .leader .num{ position:relative; font-family:Georgia,serif; font-weight:900; font-size:44vh; color:#1e1910; line-height:1; text-shadow:0 0 1vh rgba(0,0,0,.25); }
+  .leader canvas{ position:absolute; inset:0; width:100%; height:100%; mix-blend-mode:multiply; opacity:.55; }
+  .leader::after{ content:""; position:absolute; inset:0; background:radial-gradient(ellipse at center,transparent 45%,rgba(30,20,10,.75)); }
+  /* curtains closing */
+  .drape{ position:fixed; top:0; bottom:0; width:50.5vw; z-index:8; transition:transform 2.2s cubic-bezier(.6,0,.3,1); pointer-events:none;
+    background:repeating-linear-gradient(90deg,#5a0914 0 3vw,#9a1830 3vw 5vw,#5a0914 5vw 6.5vw); box-shadow:0 0 6vw rgba(0,0,0,.8); }
+  .drape.l{ left:0; transform:translateX(-101%); } .drape.r{ right:0; transform:translateX(101%); }
+  .drape.shut{ transform:none; }
+  .show.drapeText{ background:transparent; z-index:9; text-shadow:0 .5vh 2vh rgba(0,0,0,.7); }
   .hint{ position:fixed; right:1.5vw; bottom:1vh; z-index:6; font-size:1.6vh; opacity:.35; }
 </style>
 </head>
@@ -62,6 +89,9 @@
 <div class="stage" id="stage"></div>
 <div class="ticker" id="ticker"></div>
 <div class="show" id="show"><div class="em">&#127916;</div><h2>ENJOY THE SHOW</h2><p id="showTitle"></p><p>&#128245; Phones off &middot; &#129323; No talking &middot; &#127871; Crumbs in the bowl</p></div>
+<div class="arrivals" id="arrivals"></div>
+<div class="leader" id="leader"><canvas id="grain" width="320" height="180"></canvas><div class="x h"></div><div class="x v"></div><div class="ring"></div><div class="ring in"></div><div class="sweep" id="sweep"></div><div class="num" id="lnum">10</div></div>
+<div class="drape l" id="dl"></div><div class="drape r" id="dr"></div>
 <div class="hint" id="hint">Click for full screen</div>
 <script>
 (function(){
@@ -92,18 +122,28 @@
     st.innerHTML = poster(cur) + '<div class="info"><div class="kick">' + (startOf(cur).toDateString() === new Date().toDateString() ? 'TONIGHT AT M&amp;M CINEMA' : 'COMING UP AT M&amp;M CINEMA') + '</div>'
       + '<h1>' + e(cur.title) + '</h1><div class="meta"><span class="rated">' + e(cur.rated) + '</span>' + len(cur.minutes) + ' &middot; Starts ' + t12(cur.time) + '</div>'
       + '<div class="count"><div class="lab" id="clab">THE MOVIE STARTS IN</div><div class="big" id="cbig">&nbsp;</div></div>'
-      + '<div class="seats">' + SEATS.map(function(x){ return '<i class="' + (cur.taken.indexOf(x) >= 0 ? 't' : '') + '"></i>'; }).join('')
-      + '<span>' + (taken ? taken + ' on the couch' : 'Couch is open') + (cur.floor ? ' &middot; ' + cur.floor + ' on the floor' : '') + '</span></div></div>';
+      + '<div class="seats">' + SEATS.map(function(x){ var here = (cur.arrived || []).some(function(a){ return a.seat === x; }); return '<i class="' + (here ? 'in' : cur.taken.indexOf(x) >= 0 ? 't' : '') + '"></i>'; }).join('')
+      + '<span>' + (taken ? taken + ' on the couch' : 'Couch is open') + ((cur.arrived || []).length ? ' &middot; ' + cur.arrived.length + ' here' : '') + (cur.floor ? ' &middot; ' + cur.floor + ' on the floor' : '') + '</span></div></div>';
     tick();
   }
   function tick(){
     if (!cur) return;
     var ms = startOf(cur) - new Date(), big = document.getElementById('cbig'), lab = document.getElementById('clab'), show = document.getElementById('show');
+    var leader = document.getElementById('leader');
     if (ms <= 0 && ms > -cur.minutes * 60000){
-      if (!shown){ shown = true; document.getElementById('showTitle').textContent = cur.title; show.classList.add('on'); }
+      if (!shown){
+        shown = true; document.getElementById('showTitle').textContent = cur.title;
+        if (leader.classList.contains('on')){   // we just watched the countdown: close the curtains, then the title
+          leader.classList.remove('on'); show.classList.add('drapeText');
+          dl.classList.add('shut'); dr.classList.add('shut');
+          setTimeout(function(){ show.classList.add('on'); }, 2000);
+        } else show.classList.add('on');
+      }
       return;
     }
-    if (shown && ms > 0){ shown = false; show.classList.remove('on'); }
+    if (shown && ms > 0){ shown = false; show.classList.remove('on', 'drapeText'); dl.classList.remove('shut'); dr.classList.remove('shut'); }
+    if (ms > 0 && ms <= 10500){ leader.classList.add('on'); document.getElementById('lnum').textContent = Math.max(1, Math.ceil(ms / 1000)); return; }
+    leader.classList.remove('on');
     if (!big) return;
     var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
     lab.textContent = s < 60 ? 'ALMOST TIME!' : 'THE MOVIE STARTS IN';
@@ -117,10 +157,43 @@
   function nextLine(){ tk.classList.add('fade'); setTimeout(function(){ tk.innerHTML = LINES[li++ % LINES.length]; tk.classList.remove('fade'); }, 600); }
   nextLine(); setInterval(nextLine, 7000);
 
-  function load(){
-    fetch(API, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(res){ SHOWS = res.showings || []; draw(); }).catch(function(){});
+  var dl = document.getElementById('dl'), dr = document.getElementById('dr'), seen = null;
+  function seatName(x){ return x === 'Floor' ? 'the floor' : { 'Couch 1': 'couch, left end', 'Couch 2': 'couch, seat 2', 'Couch 3': 'couch, seat 3', 'Couch 4': 'couch, right end' }[x] || x; }
+  function arrivals(){
+    var list = [];
+    SHOWS.forEach(function(s){ (s.arrived || []).forEach(function(a){ list.push({ k: s.id + '|' + a.seat + '|' + a.name + '|' + a.at, a: a, s: s }); }); });
+    if (!seen){ seen = {}; list.forEach(function(x){ seen[x.k] = 1; }); return; }   // don't replay people who came before the page opened
+    list.forEach(function(x){
+      if (seen[x.k]) return; seen[x.k] = 1;
+      var d = document.createElement('div'); d.className = 'arr';
+      d.innerHTML = '&#127915; ' + e(x.a.name) + ' just arrived!<small>' + (x.s === cur ? '' : e(x.s.title) + ' &middot; ') + 'Seat: ' + seatName(x.a.seat) + '</small>';
+      document.getElementById('arrivals').appendChild(d);
+      setTimeout(function(){ d.remove(); }, 8200);
+    });
   }
-  load(); setInterval(load, 60000); setInterval(tick, 1000);
+  // check every 5 seconds when a movie is close (for check-ins), otherwise every minute
+  function load(){
+    fetch(API, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(res){ SHOWS = res.showings || []; draw(); arrivals(); }).catch(function(){})
+      .then(function(){ var soon = cur && Math.abs(startOf(cur) - new Date()) < 90 * 60000; setTimeout(load, soon ? 5000 : 60000); });
+  }
+  load();
+  setInterval(tick, 250);
+
+  // film grain and scratches for the countdown
+  var g = document.getElementById('grain'), gx = g.getContext('2d');
+  (function grain(){
+    if (document.getElementById('leader').classList.contains('on')){
+      var img = gx.createImageData(320, 180);
+      for (var i = 0; i < img.data.length; i += 4){ var v = 150 + Math.random() * 105; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+      gx.putImageData(img, 0, 0);
+      gx.fillStyle = 'rgba(20,15,8,.7)';
+      for (var j = 0; j < 3; j++) if (Math.random() < .6) gx.fillRect(Math.random() * 320, 0, Math.random() < .5 ? 1 : .6, 180);
+      if (Math.random() < .25){ gx.beginPath(); gx.arc(Math.random() * 320, Math.random() * 180, Math.random() * 3 + 1, 0, 7); gx.fill(); }
+      var ms = cur ? startOf(cur) - new Date() : 0, frac = 1 - ((ms % 1000) + 1000) % 1000 / 1000;
+      document.getElementById('sweep').style.setProperty('--a', (frac * 360) + 'deg');
+    }
+    requestAnimationFrame(grain);
+  })();
 
   // full screen on click; hide the mouse when it isn't moving
   document.addEventListener('click', function(){
