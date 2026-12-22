@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" class="mamin-nobg mamin-noreload">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pre-show &mdash; M&amp;M Cinema</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<meta name="theme-color" content="#2a1015">
+<script src="/mamin-auth.js"></script>
+<style>
+  :root{ --velvet:#7a0e1c; --velvet-dark:#4a0711; --red:#b3182f; --gold:#f5c451; --cream:#fff8ea; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; overflow:hidden; background:#1a080c; color:var(--cream); font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif; cursor:default; }
+  body.hide-mouse{ cursor:none; }
+  /* curtains */
+  .curtain{ position:fixed; top:0; bottom:0; width:9vw; z-index:3; pointer-events:none;
+    background:repeating-linear-gradient(90deg,#5a0914 0 1.6vw,#8a1226 1.6vw 2.6vw,#5a0914 2.6vw 3.4vw); box-shadow:0 0 4vw rgba(0,0,0,.6); }
+  .curtain.l{ left:0; border-right:.4vw solid #3a050c; } .curtain.r{ right:0; border-left:.4vw solid #3a050c; }
+  .valance{ position:fixed; top:0; left:0; right:0; height:5.5vh; z-index:4; background:linear-gradient(#6e0d1c,#4a0711); box-shadow:0 1vh 2vh rgba(0,0,0,.5); }
+  .valance::after{ content:""; position:absolute; left:0; right:0; bottom:-1.6vh; height:1.6vh; background:radial-gradient(circle at 50% 0,#4a0711 0 1.6vh,transparent 1.7vh) 0 0/3.2vh 1.6vh repeat-x; }
+  /* marquee lights around the stage */
+  .lights{ position:fixed; left:10vw; right:10vw; height:2vh; z-index:2; background:radial-gradient(circle,#fff3c2 0 .55vh,transparent .7vh) 0 50%/3vh 2vh repeat-x;
+    filter:drop-shadow(0 0 .6vh #ffd76b); animation:chase 1.2s steps(2) infinite; }
+  .lights.t{ top:8vh; } .lights.b{ bottom:3vh; animation-delay:-.6s; }
+  @keyframes chase{ 50%{ background-position:1.5vh 50%; } }
+
+  .stage{ position:fixed; top:11vh; bottom:6vh; left:11vw; right:11vw; display:flex; align-items:center; justify-content:center; gap:5vw; }
+  .poster{ flex:0 0 auto; height:62vh; aspect-ratio:2/3; border-radius:1.4vh; overflow:hidden; box-shadow:0 3vh 7vh rgba(0,0,0,.7), 0 0 0 .5vh rgba(245,196,81,.5);
+    display:flex; align-items:center; justify-content:center; font-family:Georgia,serif; font-size:22vh; font-weight:900; color:white; text-shadow:0 1vh 3vh rgba(0,0,0,.35); }
+  .poster img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .info{ max-width:48vw; }
+  .kick{ font-size:2.4vh; letter-spacing:.5em; font-weight:800; color:var(--gold); }
+  h1{ font-family:Georgia,serif; font-size:clamp(5vh,8vh,10vh); line-height:1.05; margin:1.5vh 0 1.5vh; text-shadow:0 .6vh 0 rgba(0,0,0,.3); }
+  .meta{ font-size:2.8vh; opacity:.9; }
+  .rated{ display:inline-block; border:.25vh solid currentColor; border-radius:.6vh; padding:0 .8vh; margin-right:1.2vh; font-weight:800; font-size:2.3vh; }
+  .count{ margin-top:4vh; }
+  .count .lab{ font-size:2.2vh; letter-spacing:.35em; font-weight:800; opacity:.75; }
+  .count .big{ font-family:Georgia,serif; font-size:13vh; font-weight:900; color:var(--gold); line-height:1; margin-top:1vh; font-variant-numeric:tabular-nums; text-shadow:0 0 3vh rgba(245,196,81,.35); }
+  .seats{ margin-top:3vh; display:flex; align-items:center; gap:1vh; font-size:2.4vh; }
+  .seats i{ width:3.4vh; height:2.6vh; border-radius:.8vh .8vh .5vh .5vh; background:#c9906a; box-shadow:inset 0 -.4vh 0 rgba(0,0,0,.2); }
+  .seats i.t{ background:#f5c451; }
+  .seats span{ margin-left:1.2vh; opacity:.85; }
+
+  .ticker{ position:fixed; left:12vw; right:12vw; bottom:7vh; z-index:2; text-align:center; font-size:3.2vh; font-weight:700; min-height:4vh; transition:opacity .6s; }
+  .ticker.fade{ opacity:0; }
+
+  /* showtime! */
+  .show{ position:fixed; inset:0; z-index:5; display:none; align-items:center; justify-content:center; flex-direction:column; text-align:center;
+    background:radial-gradient(ellipse at center,#3a0a12,#0d0306 70%); }
+  .show.on{ display:flex; animation:fadein 1.2s; }
+  @keyframes fadein{ from{ opacity:0; } }
+  .show .em{ font-size:16vh; }
+  .show h2{ font-family:Georgia,serif; font-size:12vh; margin:2vh 0 1vh; color:var(--gold); letter-spacing:.06em; }
+  .show p{ font-size:3.4vh; opacity:.85; margin:.5vh 0; }
+  .empty{ text-align:center; } .empty .em{ font-size:14vh; } .empty h1{ font-size:8vh; }
+  .hint{ position:fixed; right:1.5vw; bottom:1vh; z-index:6; font-size:1.6vh; opacity:.35; }
+</style>
+</head>
+<body>
+<div class="curtain l"></div><div class="curtain r"></div><div class="valance"></div>
+<div class="lights t"></div><div class="lights b"></div>
+<div class="stage" id="stage"></div>
+<div class="ticker" id="ticker"></div>
+<div class="show" id="show"><div class="em">&#127916;</div><h2>ENJOY THE SHOW</h2><p id="showTitle"></p><p>&#128245; Phones off &middot; &#129323; No talking &middot; &#127871; Crumbs in the bowl</p></div>
+<div class="hint" id="hint">Click for full screen</div>
+<script>
+(function(){
+  var API = MAMIN_API + '/cinema', SEATS = ['Couch 1', 'Couch 2', 'Couch 3', 'Couch 4'], SHOWS = [], cur = null, shown = false;
+  var pick = new URLSearchParams(location.search).get('id');
+  function e(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function t12(t){ var p = t.split(':'), h = +p[0]; return ((h + 11) % 12 + 1) + ':' + p[1] + ' ' + (h < 12 ? 'AM' : 'PM'); }
+  function len(m){ return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + (m % 60 ? (m % 60) + 'm' : ''); }
+  function startOf(s){ return new Date(s.date + 'T' + s.time + ':00'); }
+  function poster(s){
+    var h = 0; for (var i = 0; i < s.title.length; i++) h = (h * 31 + s.title.charCodeAt(i)) % 360;
+    var bg = 'background:linear-gradient(160deg,hsl(' + h + ',70%,48%),hsl(' + ((h + 50) % 360) + ',70%,30%))';
+    var src = s.coverUrl || (s.cover ? API + '/poster/' + s.id + '?v=' + s.cover : '');
+    return '<div class="poster" style="' + bg + '">' + (src ? '<img src="' + e(src) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + e(s.title.trim()[0] || '?').toUpperCase() + '\'">' : e(s.title.trim()[0] || '?').toUpperCase()) + '</div>';
+  }
+  // the movie to show: ?id=..., otherwise the next one that hasn't finished yet today (or the next upcoming)
+  function choose(){
+    if (pick){ var p = SHOWS.find(function(s){ return s.id === pick; }); if (p) return p; }
+    var now = new Date();
+    return SHOWS.find(function(s){ return startOf(s).getTime() + s.minutes * 60000 > now.getTime(); }) || null;
+  }
+  function draw(){
+    cur = choose();
+    var st = document.getElementById('stage');
+    if (MaminSettings.get().cinemaClosed){ st.innerHTML = '<div class="empty"><div class="em">&#128274;</div><h1>M&amp;M Cinema is closed</h1><p class="meta">Check back soon!</p></div>'; return; }
+    if (!cur){ st.innerHTML = '<div class="empty"><div class="em">&#127871;</div><h1>No movie scheduled</h1><p class="meta">Add a showing in Mamin Admin and it will appear here.</p></div>'; return; }
+    var taken = cur.taken.length;
+    st.innerHTML = poster(cur) + '<div class="info"><div class="kick">' + (startOf(cur).toDateString() === new Date().toDateString() ? 'TONIGHT AT M&amp;M CINEMA' : 'COMING UP AT M&amp;M CINEMA') + '</div>'
+      + '<h1>' + e(cur.title) + '</h1><div class="meta"><span class="rated">' + e(cur.rated) + '</span>' + len(cur.minutes) + ' &middot; Starts ' + t12(cur.time) + '</div>'
+      + '<div class="count"><div class="lab" id="clab">THE MOVIE STARTS IN</div><div class="big" id="cbig">&nbsp;</div></div>'
+      + '<div class="seats">' + SEATS.map(function(x){ return '<i class="' + (cur.taken.indexOf(x) >= 0 ? 't' : '') + '"></i>'; }).join('')
+      + '<span>' + (taken ? taken + ' on the couch' : 'Couch is open') + (cur.floor ? ' &middot; ' + cur.floor + ' on the floor' : '') + '</span></div></div>';
+    tick();
+  }
+  function tick(){
+    if (!cur) return;
+    var ms = startOf(cur) - new Date(), big = document.getElementById('cbig'), lab = document.getElementById('clab'), show = document.getElementById('show');
+    if (ms <= 0 && ms > -cur.minutes * 60000){
+      if (!shown){ shown = true; document.getElementById('showTitle').textContent = cur.title; show.classList.add('on'); }
+      return;
+    }
+    if (shown && ms > 0){ shown = false; show.classList.remove('on'); }
+    if (!big) return;
+    var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    lab.textContent = s < 60 ? 'ALMOST TIME!' : 'THE MOVIE STARTS IN';
+    big.textContent = d ? d + 'd ' + h + 'h' : h ? h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0') : m + ':' + String(sec).padStart(2, '0');
+  }
+  // rotating reminders along the bottom
+  var LINES = ['&#127871; Grab your snacks now. The movie starts soon!', '&#128245; Please silence your phones', '&#129323; No talking once the movie starts (whispering is OK)',
+    '&#128715; Floor people: blankets and pillows are welcome', '&#129510; Feet off the couch cushions, please', '&#127915; Have your ticket ready to be scanned at the door',
+    '&#128250; Whoever has the remote is in charge of the volume'];
+  var li = 0, tk = document.getElementById('ticker');
+  function nextLine(){ tk.classList.add('fade'); setTimeout(function(){ tk.innerHTML = LINES[li++ % LINES.length]; tk.classList.remove('fade'); }, 600); }
+  nextLine(); setInterval(nextLine, 7000);
+
+  function load(){
+    fetch(API, { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(res){ SHOWS = res.showings || []; draw(); }).catch(function(){});
+  }
+  load(); setInterval(load, 60000); setInterval(tick, 1000);
+
+  // full screen on click; hide the mouse when it isn't moving
+  document.addEventListener('click', function(){
+    var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (f && !(document.fullscreenElement || document.webkitFullscreenElement)) try { var r = f.call(el); if (r && r.catch) r.catch(function(){}); } catch(err){}
+  });
+  document.addEventListener('fullscreenchange', function(){ document.getElementById('hint').style.display = document.fullscreenElement ? 'none' : ''; });
+  var mt; document.addEventListener('mousemove', function(){ document.body.classList.remove('hide-mouse'); clearTimeout(mt); mt = setTimeout(function(){ document.body.classList.add('hide-mouse'); }, 2500); });
+})();
+</script>
+</body>
+</html>
